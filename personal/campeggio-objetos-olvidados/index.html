@@ -112,6 +112,17 @@
   }
   .btn:active { transform: scale(.98); }
   .btn svg { width: 18px; height: 18px; fill: #fff; }
+  .card.claimed img { opacity: .4; filter: grayscale(1); }
+  .card.claimed .desc { color: var(--muted); }
+  .taken {
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--muted);
+    background: #ecebe6;
+    padding: 10px 8px;
+    border-radius: 10px;
+  }
   footer {
     text-align: center;
     color: var(--muted);
@@ -135,6 +146,8 @@
 
 <script>
   const PHONE = "56993349744";
+  // Items already claimed (numbers). Who claimed what lives in the private log, not here.
+  const CLAIMED = ["02", "04", "07", "09", "15", "16", "19"];
   const ITEMS = [
     ["01_polera-campeggio", "Polera amarilla Campeggio 2026"],
     ["02_poleron-palm-springs", "Polerón azul marino Palm Springs, medio cierre"],
@@ -175,7 +188,8 @@
     const msg = `¡Carlos, esto es mío! #${num} ${desc}`;
     const href = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
     const card = document.createElement("div");
-    card.className = "card";
+    const taken = CLAIMED.includes(num);
+    card.className = taken ? "card claimed" : "card";
     card.id = "item-" + num;
     card.innerHTML = `
       <a class="photo" href="img/${file}.jpg" target="_blank" rel="noopener">
@@ -184,7 +198,9 @@
       <div class="info">
         <div class="num">#${num}</div>
         <div class="desc">${desc}</div>
-        <a class="btn" href="${href}" target="_blank" rel="noopener">${WA_ICON} Es mío</a>
+        ${taken
+          ? `<div class="taken">Ya tiene dueño</div>`
+          : `<a class="btn" href="${href}" target="_blank" rel="noopener">${WA_ICON} Es mío</a>`}
       </div>`;
     grid.appendChild(card);
   });
