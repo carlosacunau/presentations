@@ -329,7 +329,7 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 function normCel(v){ let d = String(v||'').replace(/\D/g,''); if (d.length === 9 && d[0] === '9') d = '56' + d; return /^569\d{8}$/.test(d) ? d : ''; }
 const showCel = c => '+56 9 ' + c.slice(3,7) + ' ' + c.slice(7);
 
-let offers = [], loaded = false, loadErr = false;
+let offers = [], tot = null, loaded = false, loadErr = false;
 /* recent errors, sent along with a problem report */
 const gc = p => { try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: p, title: p, event: true}); } catch(e) {} };
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.wa')) gc('libros-whatsapp'); });
@@ -349,13 +349,14 @@ async function api(body){
 async function loadOffers(){
   const r = await api();
   loaded = true; loadErr = !r.ok;
-  if (r.ok) offers = Array.isArray(r.items) ? r.items : [];
+  if (r.ok) { offers = Array.isArray(r.items) ? r.items : []; tot = r.stats || null; }
   renderCat(); renderOffers(); renderStat();
 }
 function renderStat(){
-  const n = offers.length, lv = new Set(offers.map(o => o.nivel)).size;
+  // tot (from the backend) counts every book ever published, sold ones included, so "vendidos" is a part of "publicados"
+  const n = tot ? tot.total : offers.length, lv = tot ? tot.levels : new Set(offers.map(o => o.nivel)).size, v = tot ? tot.sold : 0;
   $('stat').hidden = !loaded || loadErr;
-  $('stat').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'libro publicado' : 'libros publicados'} en <b>${lv}</b> ${lv === 1 ? 'nivel' : 'niveles'}` : 'Aún no hay libros publicados';
+  $('stat').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'libro publicado' : 'libros publicados'} en <b>${lv}</b> ${lv === 1 ? 'nivel' : 'niveles'}${v ? ` · <b>${v}</b> ${v === 1 ? 'vendido' : 'vendidos'}` : ''}` : 'Aún no hay libros publicados';
 }
 
 /* shelf of spines */
