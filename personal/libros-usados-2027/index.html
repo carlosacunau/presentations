@@ -175,7 +175,7 @@ dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialo
    <form class="form" id="f2" novalidate>
     <div id="vfill" hidden>
      <h3 class="step">2. Completa cada libro</h3>
-     <p class="m" style="margin:0">Precio sugerido según el estado: <b>como nuevo</b>, 60 % a 70 % del precio nuevo; <b>bueno</b>, 40 % a 50 %; <b>gastado</b> (completo y legible), 20 % a 30 %. Por ejemplo, si el libro nuevo cuesta $10.000 y el tuyo está en buen estado, pide entre $4.000 y $5.000.</p>
+     <p class="m" style="margin:0">El estado y el precio son opcionales. Si no pones precio, los compradores verán "Consultar por WhatsApp". Precio sugerido según el estado: <b>como nuevo</b>, 60 % a 70 % del precio nuevo; <b>bueno</b>, 40 % a 50 %; <b>gastado</b> (completo y legible), 20 % a 30 %. Por ejemplo, si el libro nuevo cuesta $10.000 y el tuyo está en buen estado, pide entre $4.000 y $5.000.</p>
     </div>
     <div class="vitems" id="vitems"></div>
     <p class="err" id="e2" role="alert"></p>
@@ -319,6 +319,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key = (n,t) => n + '|' + String(t).trim().toLowerCase();
 const clp = n => '$' + Number(n || 0).toLocaleString('es-CL');
+const hasPrice = o => o.precio !== null && o.precio !== undefined && o.precio !== '';
+const priceTag = o => hasPrice(o) ? `<span class="tag">${clp(o.precio)}</span>` : '<span class="tag">Consultar por WhatsApp</span>';
+const pSort = o => hasPrice(o) ? Number(o.precio) : Infinity;
 const ERR = {cel:'Revisa el celular: 9 dígitos, empezando con 9.',nombre:'Escribe tu nombre.',item:'Falta algún dato del libro.',precio:'El precio debe estar entre $0 y $200.000.',busy:'Hay mucha gente usando la página, intenta de nuevo en un momento.',server:'No se pudo guardar, intenta de nuevo.',net:'No hay conexión con la lista, intenta de nuevo en un momento.',foto:'La foto es muy pesada o no es una imagen, prueba con otra.',missing:'Ese libro ya no está en la lista.'};
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 
@@ -371,10 +374,10 @@ function renderCat(){
     let last = '';
     for (const b of list) {
       if (b.asig !== last) { if (b.asig !== 'Lenguaje' || last) html += `<div class="sub">${esc(SUBJ[b.asig]||b.asig)}</div>`; last = b.asig; }
-      const o = st[key(b.nivel,b.titulo)] || [], min = o.length ? Math.min(...o.map(x => x.precio)) : 0;
+      const o = st[key(b.nivel,b.titulo)] || [], pr = o.filter(hasPrice), min = pr.length ? Math.min(...pr.map(x => x.precio)) : null;
       const body = `<span class="t">${esc(b.titulo)}</span>${b.autor?`<span class="m">${esc(b.autor)}</span>`:''}${b.editorial?`<span>Edición: <b>${esc(b.editorial)}</b></span>`:''}${b.nota?`<span class="note">${esc(b.nota)}</span>`:''}`;
       html += o.length
-        ? `<a class="tile has" href="#comprar" data-lv="${esc(lv)}">${body}<span class="foot"><span class="tag">${o.length} a la venta</span> desde ${clp(min)}</span></a>`
+        ? `<a class="tile has" href="#comprar" data-lv="${esc(lv)}">${body}<span class="foot"><span class="tag">${o.length} a la venta</span>${min === null ? '' : ` desde ${clp(min)}`}</span></a>`
         : `<div class="tile">${body}${loaded?'<span class="foot none">sin ofertas</span>':''}</div>`;
     }
     html += '</div></section>';
@@ -423,13 +426,13 @@ function renderOffers(){
   if (loadErr) { box.innerHTML = `<p class="state">${ERR.net}</p>`; return; }
   let html = '';
   for (const lv of LEVELS.filter(l => picked.has(l))) {
-    const list = offers.filter(o => o.nivel === lv).sort((a,b) => a.titulo.localeCompare(b.titulo,'es') || a.precio - b.precio);
+    const list = offers.filter(o => o.nivel === lv).sort((a,b) => a.titulo.localeCompare(b.titulo,'es') || pSort(a) - pSort(b));
     html += `<div class="lvl"><h3>${esc(lv)}<small>${list.length} ${list.length===1?'libro':'libros'}</small></h3>`;
     if (!list.length) html += '<p class="state">Nadie ha publicado libros de este curso todavía.</p>';
     for (const o of list) {
       const cel = normCel(o.cel);
       const msg = `Hola ${o.nombre}, vi tu libro "${o.titulo}" (${o.nivel}) en la página de libros usados 2027. ¿Todavía lo tienes?`;
-      html += `<div class="offer">${thumb(o)}<div><span class="t">${esc(o.titulo)}</span> <span class="tag">${clp(o.precio)}</span>${edLine(o)}<div class="m">${esc(o.estado)}${o.nota?' · '+esc(o.nota):''}</div><div class="m">Vende ${esc(o.nombre)}${cel?' · '+showCel(cel):''}</div></div>${cel?`<a class="wa" href="https://wa.me/${cel}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA}Escribir</a>`:''}</div>`;
+      html += `<div class="offer">${thumb(o)}<div><span class="t">${esc(o.titulo)}</span> ${priceTag(o)}${edLine(o)}<div class="m">${esc([o.estado, o.nota].filter(Boolean).join(' · '))}</div><div class="m">Vende ${esc(o.nombre)}${cel?' · '+showCel(cel):''}</div></div>${cel?`<a class="wa" href="https://wa.me/${cel}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA}Escribir</a>`:''}</div>`;
     }
     html += '</div>';
   }
@@ -471,10 +474,10 @@ function addCard(k){
   const el = document.createElement('div'); el.className = 'vc'; el.dataset.k = k; el._req = req; el._b = b; el._foto = '';
   el.innerHTML = `<div class="vch"><span data-th>${PH}</span><div><b class="t">${b ? esc(b.titulo) : 'Otro libro'}</b><div class="m">${esc(nivel)}${b && b.autor ? ' · ' + esc(b.autor) : ''}</div></div><button type="button" class="x" data-rm>Quitar</button></div>
     ${b ? '' : '<label>Título del libro<input data-f="titulo" maxlength="150"></label>'}
-    ${ask ? `<div class="edq"><div>Edición que pide el colegio: <b>${esc(req)}</b></div><div class="seg"><label><input type="radio" data-ed name="ed${n}" value="si">Es de esta editorial</label><label><input type="radio" data-ed name="ed${n}" value="no">Es de otra editorial</label></div><label data-edl hidden>Editorial de tu ejemplar<input data-f="edtx" maxlength="80"></label></div>`
-          : `<label>Editorial de tu ejemplar${req ? ` <small>${esc(req)}</small>` : ''}<input data-f="edtx" maxlength="80"></label>`}
-    <div><b style="font-size:15px">Estado</b><div class="seg">${['Como nuevo','Bueno','Gastado'].map(v => `<label><input type="radio" data-es name="es${n}" value="${v}">${v}</label>`).join('')}</div></div>
-    <div class="two"><label>Precio en pesos<input data-f="precio" type="number" inputmode="numeric" min="0" max="200000" step="500" placeholder="5000"></label><label>Nota<input data-f="nota" maxlength="120" placeholder="Opcional: rayas, forrado…"></label></div>
+    ${ask ? `<div class="edq"><div>Edición que pide el colegio: <b>${esc(req)}</b></div><div class="seg"><label><input type="radio" data-ed name="ed${n}" value="si">Es de esta editorial</label><label><input type="radio" data-ed name="ed${n}" value="no">Es de otra editorial</label><label><input type="radio" data-ed name="ed${n}" value="nose">No sé</label></div><label data-edl hidden>Editorial de tu ejemplar<input data-f="edtx" maxlength="80"></label></div>`
+          : `<label>Editorial de tu ejemplar (opcional)${req ? ` <small>${esc(req)}</small>` : ''}<input data-f="edtx" maxlength="80"></label>`}
+    <div><b style="font-size:15px">Estado (opcional)</b><div class="seg">${['Como nuevo','Bueno','Gastado'].map(v => `<label><input type="radio" data-es name="es${n}" value="${v}">${v}</label>`).join('')}</div></div>
+    <div class="two"><label>Precio en pesos (opcional)<input data-f="precio" type="number" inputmode="numeric" min="0" max="200000" step="500" placeholder="5000"></label><label>Nota (opcional)<input data-f="nota" maxlength="120" placeholder="Rayas, forrado…"></label></div>
     <label>Foto de la tapa <small>Opcional. En el celular puedes tomarla o elegirla de tu galería.</small><input data-f="foto" type="file" accept="image/*"></label>
     <p class="err" role="alert"></p>`;
   sel.set(k, el); $('vitems').append(el); $('okPub').hidden = true; syncPub();
@@ -488,10 +491,10 @@ function readCard(el){
   const q = x => el.querySelector(x), b = el._b, nivel = el.dataset.k.split('|')[0];
   const titulo = b ? b.titulo : q('[data-f=titulo]').value.trim();
   const ask = !!q('[data-ed]'), edAns = (q('[data-ed]:checked') || {}).value;
-  const editorial = ask && edAns === 'si' ? el._req : q('[data-f=edtx]').value.trim();
+  const editorial = ask && edAns === 'si' ? el._req : ask && edAns === 'nose' ? '' : q('[data-f=edtx]').value.trim();
   const estado = (q('[data-es]:checked') || {}).value, pv = q('[data-f=precio]').value, precio = Number(pv);
-  const err = !titulo ? 'Escribe el título del libro.' : (ask && !edAns) ? 'Indica si tu ejemplar es de la editorial que pide el colegio.' : !editorial ? 'Escribe la editorial de tu ejemplar.' : !estado ? 'Elige el estado del libro.' : (pv === '' || !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
-  return {err, item: {nivel, titulo, editorial, estado, precio: Math.round(precio), nota: q('[data-f=nota]').value.trim(), foto: el._foto}};
+  const err = !titulo ? 'Escribe el título del libro.' : (ask && !edAns) ? 'Indica si tu ejemplar es de la editorial que pide el colegio (o marca No sé).' : (edAns === 'no' && !editorial) ? 'Escribe la editorial de tu ejemplar.' : (pv !== '' && !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
+  return {err, item: {nivel, titulo, editorial, estado: estado || '', precio: pv === '' ? '' : Math.round(precio), nota: q('[data-f=nota]').value.trim(), foto: el._foto}};
 }
 $('vlv').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const l = b.dataset.l; vpicked.has(l) ? vpicked.delete(l) : vpicked.add(l); store.set('vlvs', [...vpicked]); renderVLv(); renderPick(); });
 $('vpick').addEventListener('change', e => { const k = e.target.dataset.k; if (k == null) return; e.target.checked ? addCard(k) : dropCard(k); });
@@ -527,7 +530,7 @@ async function loadPublished(){
   const r = await api({action:'mine', cel:seller.cel});
   if (!r.ok) { $('cart').innerHTML = `<p class="none">${esc(ERR[r.error] || ERR.net)}</p>`; return; }
   const items = r.items || [];
-  $('cart').innerHTML = items.length ? items.map(c => `<div class="ci">${thumb(c)}<div><span class="t">${esc(c.titulo)}</span>${edLine(c)}<div class="m">${esc(c.nivel)} · ${esc(c.estado)}${c.nota?' · '+esc(c.nota):''}</div></div><span class="tag">${clp(c.precio)}</span></div>`).join('') : '<p class="none">Aún no has publicado libros con este celular.</p>';
+  $('cart').innerHTML = items.length ? items.map(c => `<div class="ci">${thumb(c)}<div><span class="t">${esc(c.titulo)}</span>${edLine(c)}<div class="m">${esc([c.nivel, c.estado, c.nota].filter(Boolean).join(' · '))}</div></div>${priceTag(c)}</div>`).join('') : '<p class="none">Aún no has publicado libros con este celular.</p>';
 }
 
 /* editar o marcar vendido */
@@ -546,10 +549,10 @@ $('f4').addEventListener('submit', async e => {
 });
 function renderMine(items){
   if (!items.length) { $('mine').innerHTML = '<p class="state">No hay libros a la venta con ese celular.</p>'; return; }
-  const opt = v => ['Como nuevo','Bueno','Gastado'].map(x => `<option${x===v?' selected':''}>${x}</option>`).join('');
+  const opt = v => `<option value="">Sin indicar</option>` + ['Como nuevo','Bueno','Gastado'].map(x => `<option${x===v?' selected':''}>${x}</option>`).join('');
   $('mine').innerHTML = items.map(o => `<form class="card" data-id="${esc(o.id)}" novalidate>
    <div class="cardtop">${thumb(o)}<div><span class="t">${esc(o.titulo)}</span><div class="m">${esc(o.nivel)}</div>${edLine(o)}</div></div>
-   <div class="two"><label>Estado<select name="estado">${opt(o.estado)}</select></label><label>Precio en pesos<input name="precio" type="number" inputmode="numeric" min="0" max="200000" step="500" value="${esc(o.precio)}"></label></div>
+   <div class="two"><label>Estado<select name="estado">${opt(o.estado)}</select></label><label>Precio en pesos<input name="precio" type="number" inputmode="numeric" min="0" max="200000" step="500" placeholder="Consultar" value="${hasPrice(o) ? esc(o.precio) : ''}"></label></div>
    <label>Editorial de tu ejemplar<input name="editorial" maxlength="80" value="${esc(o.editorial)}"></label>
    <label>Nota<input name="nota" maxlength="120" value="${esc(o.nota)}"></label>
    <label>${o.foto?'Cambiar foto':'Agregar foto'}<input name="foto" type="file" accept="image/*"></label>
@@ -562,12 +565,12 @@ $('mine').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('.btn');
   const precio = Number(f.precio.value), editorial = f.editorial.value.trim();
-  err.textContent = !editorial ? 'Escribe la editorial de tu ejemplar.' : (f.precio.value === '' || !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
+  err.textContent = (f.precio.value !== '' && !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
   if (err.textContent) return;
   let foto = '';
   if (f.foto.files[0]) { try { foto = await shrink(f.foto.files[0]); } catch (x) { err.textContent = 'No se pudo leer esa foto, prueba con otra.'; return; } }
   btn.disabled = true; btn.textContent = 'Guardando…';
-  const r = await api({action:'edit', cel:mineCel, id:f.dataset.id, estado:f.estado.value, precio:Math.round(precio), editorial, nota:f.nota.value.trim(), foto, fotoBorrar: !!(f.borrar && f.borrar.checked)});
+  const r = await api({action:'edit', cel:mineCel, id:f.dataset.id, estado:f.estado.value, precio: f.precio.value === '' ? '' : Math.round(precio), editorial, nota:f.nota.value.trim(), foto, fotoBorrar: !!(f.borrar && f.borrar.checked)});
   if (!r.ok) { err.textContent = ERR[r.error] || ERR.server; btn.disabled = false; btn.textContent = 'Guardar cambios'; return; }
   loadMine('Listo, guardamos los cambios.'); loadOffers();
 });
