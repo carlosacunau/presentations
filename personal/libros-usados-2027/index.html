@@ -8,34 +8,36 @@
 <meta name="description" content="Compra y vende los libros de lectura 2027 de la Scuola entre apoderados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a friendly noticeboard between school parents, quick to use on a phone at pickup.
    IDEA: the school library shelf; each book spine is a title someone can pass on.
-   PICTURE: a shelf of spines along the cobalt header, then the working catalog itself.
-   COLOUR and TYPE: notebook cobalt, sticky-note yellow price tags, one red accent; Archivo + Atkinson Hyperlegible.
+   PICTURE: a shelf of spines along the lavender header, then the working catalog itself.
+   COLOUR and TYPE: Fiba Labs light palette (fiba-labs/assets/261128_light-palette-multicolor.html): purple brand/accent,
+   orange for price tags and the "antes de comprar" note, green for the right edition, one red for errors; Space Grotesk + Inter.
    LAYOUT: modest title, three big buttons, the catalog below; each flow is one calm column. */
 :root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#141a26,#eef1f8);--mute:light-dark(#5a6475,#a3acbd);
- --line:light-dark(#e3e6ee,#273044);--card:light-dark(#f5f7fb,#161d2c);
- --blue:#2741d6;--blue2:light-dark(#2741d6,#7d93ff);--tag:light-dark(#fff1a8,#4a4217);--tagink:light-dark(#3d3500,#fff1a8);
+ --bg:light-dark(#ffffff,#0a0a14);--ink:light-dark(#1a1a1a,#e8e4f0);--mute:light-dark(#5b5670,#a9a3bd);
+ --line:light-dark(#e4dff0,#2a2540);--card:light-dark(#f7f5fb,#15121f);--head:light-dark(#f1edfa,#15121f);
+ --blue:#4c2d91;--blue2:light-dark(#4c2d91,#c4b5fd);--accent:#8b5cf6;--tag:light-dark(#f9ede4,#3a2410);--tagink:light-dark(#693902,#f2b27d);
  --red:light-dark(#d6332a,#ff7a70);--wa:#1d8f4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 a{color:var(--blue2)}
 .wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--blue);color:#fff;padding-top:clamp(24px,4vw,44px);position:relative}
-header a{color:#fff}
+header{background:var(--head);color:var(--ink);padding-top:clamp(24px,4vw,44px);position:relative}
+header a{color:var(--blue2)}.top span{color:var(--mute)}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.home{font-family:Archivo;font-weight:800;font-size:clamp(32px,6vw,50px);text-decoration:none;letter-spacing:-.01em}
-.intro{opacity:.92;max-width:52ch;margin:10px 0 22px}
+.home{font-family:"Space Grotesk";font-weight:700;font-size:clamp(32px,6vw,50px);text-decoration:none;letter-spacing:-.01em}
+.intro{max-width:52ch;margin:10px 0 22px}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:22px}
-.big{display:flex;flex-direction:column;gap:4px;background:#fff;color:#141a26;border-radius:14px;padding:16px 18px;text-decoration:none;min-height:96px;border:3px solid transparent}
-.big b{font-family:Archivo;font-size:21px;line-height:1.1}.big span{font-size:15px;color:#4a5466}
-.big:hover,.big:focus-visible{border-color:#ffe24a;outline:none}
-.big.on{background:#ffe24a}
+.big{display:flex;flex-direction:column;gap:4px;background:var(--bg);color:var(--ink);border-radius:14px;padding:16px 18px;text-decoration:none;min-height:96px;border:2px solid var(--line)}
+.big b{font-family:"Space Grotesk";font-size:21px;line-height:1.1;color:var(--blue2)}.big span{font-size:15px;color:var(--mute)}
+.big:hover,.big:focus-visible{border-color:var(--accent);outline:none}
+.big.on{background:var(--blue);border-color:var(--blue)}.big.on b,.big.on span{color:#fff}
 .shelf{display:block;width:100%;height:46px}
 main{padding:28px 0 60px}
 .view[hidden]{display:none}
@@ -45,11 +47,11 @@ h2{font-size:clamp(26px,4vw,34px);margin-bottom:8px}
 .chip{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
-input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .search{max-width:320px;flex:1 1 220px}
 .lvl{margin-top:22px}
 .lvl h3{font-size:20px;padding:6px 0;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
-.lvl h3 small{font:400 14px "Atkinson Hyperlegible";color:var(--mute)}
+.lvl h3 small{font:400 14px Inter,system-ui;color:var(--mute)}
 .jump{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:0 0 4px;background:var(--bg);scrollbar-width:thin}
 .jump .chip{flex:none;padding:6px 12px;min-height:40px}
 @media(min-width:900px){.jump{position:sticky;top:0;z-index:2}}
@@ -62,7 +64,7 @@ input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible
 .tile .m{font-size:13px}
 .tile .note{margin:2px 0 0;font-size:12.5px}
 .tile .foot{margin-top:auto;padding-top:6px;font-size:13px}
-.tile.has{border:1.5px solid var(--blue2);background:light-dark(#f1f4ff,#18203a)}
+.tile.has{border:1.5px solid var(--blue2);background:var(--head)}
 .t{font-weight:700}.m{color:var(--mute);font-size:15px}
 .note{display:inline-block;font-size:13px;color:var(--red);font-weight:700;margin-left:6px}
 .sale{font-size:14px;white-space:nowrap;text-align:right}
@@ -71,21 +73,15 @@ input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible
 .form{max-width:560px;display:grid;gap:14px}
 label{display:grid;gap:6px;font-weight:700;font-size:15px}
 label small{font-weight:400;color:var(--mute)}
-.btn{font:700 17px Archivo,system-ui;border:0;border-radius:12px;padding:14px 20px;min-height:50px;cursor:pointer;background:var(--blue);color:#fff;justify-self:start}
+.btn{font:700 17px "Space Grotesk",system-ui;border:0;border-radius:12px;padding:14px 20px;min-height:50px;cursor:pointer;background:var(--blue);color:#fff;justify-self:start}
 .btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
 .err{color:var(--red);font-weight:700;min-height:1.4em;margin:0}
 .ok{background:var(--card);border:1.5px solid var(--wa);padding:14px 16px;border-radius:10px}
-.warn{background:light-dark(#fff6d6,#2e2810);border:1.5px solid light-dark(#e6c64a,#6b5a1c);border-radius:12px;padding:14px 16px;margin:0 0 20px;max-width:760px}
-.warn b{color:light-dark(#7a4b00,#ffd36b)}
-.ed{font-size:15px;margin-top:2px}.ed.good{color:light-dark(#1d6b3c,#7fdca3)}.ed.bad{color:var(--red);font-weight:700}
-.edbox{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
-.edbox .estados label{background:var(--bg)}
+.warn{background:light-dark(#fbf5f1,#2a1c0f);border:1.5px solid light-dark(#f2b27d,#693902);border-radius:12px;padding:14px 16px;margin:0 0 20px;max-width:760px}
+.warn b{color:var(--tagink)}
+.ed{font-size:15px;margin-top:2px}.ed.good{color:light-dark(#035625,#91d49f)}.ed.bad{color:var(--red);font-weight:700}
 .who{background:var(--card);padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.estados{display:grid;gap:8px}
-.estados label{display:flex;gap:10px;align-items:center;font-weight:400;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
-.estados input{width:22px;min-height:22px;accent-color:var(--blue)}
-.estados b{min-width:7.5em}
 .cart{display:grid;gap:8px;margin:4px 0}
 .ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:10px 12px}
 .x{font:inherit;background:none;border:0;color:var(--red);cursor:pointer;min-height:44px;min-width:44px;font-weight:700}
@@ -104,9 +100,26 @@ label small{font-weight:400;color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .inl{display:flex;gap:8px;align-items:center;font-weight:400}.inl input{width:22px;min-height:22px}
-#ftp{width:96px;height:128px}
+.step{font-size:20px;margin:22px 0 6px}
+.pick{border:0;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:760px}
+.pick legend{font:700 17px "Space Grotesk",system-ui;padding:0 0 6px}
+@media(max-width:560px){.pick{grid-template-columns:minmax(0,1fr)}}
+.pk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:400;font-size:15px;line-height:1.3}
+.pk input{width:20px;min-height:20px;margin:1px 0 0;accent-color:var(--blue)}
+.pk:has(input:checked){border-color:var(--blue2);background:var(--head)}
+.pk .m{display:block;font-size:13px}
+.vitems{display:grid;gap:14px}
+.vc{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
+.vc.bad{border-color:var(--red)}.vc .err:empty{display:none}
+.vch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.vch .thumb{width:48px;height:64px}
+.edq{background:var(--card);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg label{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;background:var(--bg)}
+.seg input{width:18px;min-height:18px;margin:0;accent-color:var(--blue)}
+.seg label:has(input:checked){border-color:var(--blue2);background:var(--head);font-weight:700}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
-footer p{margin:0 0 14px}.btn.sm{font-size:15px;min-height:44px;padding:10px 16px}
+footer p{margin:0 0 14px}.btn.sm{font-size:15px;min-height:44px;padding:10px 16px}.sup{display:inline-flex;align-items:center;gap:10px}.mono{width:22px;height:22px;flex:none}.sup small{font:500 12px "Space Grotesk";letter-spacing:.12em;color:var(--mute);padding-left:10px;border-left:1.5px solid var(--line)}
 dialog{border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
 dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialog h2{font-size:24px}textarea{resize:vertical}
 @media(max-width:640px){.btns{grid-template-columns:minmax(0,1fr)}.big{min-height:0}.offer{grid-template-columns:auto minmax(0,1fr)}.offer .wa{grid-column:2;justify-self:start}.two{grid-template-columns:minmax(0,1fr)}}
@@ -152,27 +165,19 @@ dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialo
   <div id="s2" hidden>
    <h2>Agrega tus libros</h2>
    <div class="who"><span id="whoTxt"></span><button class="x" type="button" id="chg">Cambiar</button></div>
-   <form class="form" id="f2" novalidate style="margin-top:16px">
-    <label>Curso<select id="lv"></select></label>
-    <label>Libro<select id="bk"></select></label>
-    <label id="otroL" hidden>Título del libro<input id="otro" maxlength="150"></label>
-    <div class="edbox" id="edbox"><div>Edición que pide el colegio: <b id="edreq"></b></div>
-     <div class="estados" id="edq"><label><input type="radio" name="ed" value="si"><span>Mi ejemplar es de esta editorial</span></label><label><input type="radio" name="ed" value="no"><span>Mi ejemplar es de otra editorial</span></label></div>
-     <label id="edL" hidden>Editorial de tu ejemplar<input id="edtx" maxlength="80"></label></div>
-    <div><b style="font-size:15px">Estado</b>
-     <div class="estados" id="est">
-      <label><input type="radio" name="e" value="Como nuevo"><b>Como nuevo</b><span class="m">60 % a 70 % del precio nuevo</span></label>
-      <label><input type="radio" name="e" value="Bueno"><b>Bueno</b><span class="m">uso normal, 40 % a 50 %</span></label>
-      <label><input type="radio" name="e" value="Gastado"><b>Gastado</b><span class="m">completo y legible, 20 % a 30 %</span></label>
-     </div>
+   <h3 class="step">1. Marca tus libros</h3>
+   <p class="lead">Elige uno o varios cursos y marca todos los libros que quieres vender. Después completas cada uno y los publicas juntos.</p>
+   <div class="bar" id="vlv" aria-label="Cursos"></div>
+   <div id="vpick"></div>
+   <form class="form" id="f2" novalidate>
+    <div id="vfill" hidden>
+     <h3 class="step">2. Completa cada libro</h3>
+     <p class="m" style="margin:0">Precio sugerido según el estado: <b>como nuevo</b>, 60 % a 70 % del precio nuevo; <b>bueno</b>, 40 % a 50 %; <b>gastado</b> (completo y legible), 20 % a 30 %. Por ejemplo, si el libro nuevo cuesta $10.000 y el tuyo está en buen estado, pide entre $4.000 y $5.000.</p>
     </div>
-    <label>Precio en pesos <small>Ejemplo: si el libro nuevo cuesta $10.000 y el tuyo está en buen estado, pide entre $4.000 y $5.000</small><input id="pr" type="number" inputmode="numeric" min="0" max="200000" step="500" placeholder="5000"></label>
-    <label>Nota <small>Opcional: rayas, anotaciones, si viene forrado</small><input id="nt" maxlength="120"></label>
-    <label>Foto de la tapa <small>Opcional. En el celular puedes tomarla o elegirla de tu galería. Solo el libro, ojalá con la editorial visible.</small><input id="ft" type="file" accept="image/*"></label>
-    <img id="ftp" class="thumb" hidden alt="Foto del libro">
+    <div class="vitems" id="vitems"></div>
     <p class="err" id="e2" role="alert"></p>
     <div id="okPub" class="ok" hidden></div>
-    <button class="btn" id="pub">Publicar este libro</button>
+    <button class="btn" id="pub" hidden>Publicar</button>
    </form>
    <h3 style="margin:26px 0 8px;font-size:20px">Ya publicaste</h3>
    <div class="cart" id="cart"><p class="none">Aún no has publicado libros con este celular.</p></div>
@@ -200,12 +205,12 @@ dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialo
  </section>
 </main>
 
-<footer><div class="wrap"><p>Marketplace elaborado por Carlos Acuña. No es un canal oficial del colegio. La lista de lecturas viene de la publicación del Centro di Genitori en <a href="https://cdg.cl/ol2027/">cdg.cl/ol2027</a>; antes de comprar revisa curso, editorial y edición.</p><button class="btn alt sm" type="button" id="repBtn">Reportar un problema técnico</button></div></footer>
+<footer><div class="wrap"><p>Marketplace elaborado por Carlos Acuña. No es un canal oficial del colegio. La lista de lecturas viene de la publicación del Centro di Genitori en <a href="https://cdg.cl/ol2027/">cdg.cl/ol2027</a>; antes de comprar revisa curso, editorial y edición.</p><button class="btn alt sm sup" type="button" id="repBtn"><svg class="mono" viewBox="0 0 530 530" aria-hidden="true"><rect width="360" height="125" rx="6" fill="#8B5CF6"/><rect width="125" height="530" rx="6" fill="#8B5CF6"/><rect x="120" y="210" width="215" height="120" rx="6" fill="#8B5CF6"/><rect x="405" width="125" height="125" rx="6" fill="#4C2D91"/><rect x="405" y="175" width="125" height="355" rx="6" fill="#4C2D91"/><rect x="170" y="375" width="165" height="155" rx="6" fill="#4C2D91"/></svg>Soporte técnico<small>fiba labs</small></button></div></footer>
 
 <dialog id="rep" aria-labelledby="repT">
- <h2 id="repT">Reportar un problema técnico</h2>
+ <h2 id="repT">Soporte técnico</h2>
  <form class="form" id="frep" novalidate>
-  <p class="m" style="margin:0">Cuenta qué estabas haciendo y qué pasó. El mensaje le llega a Carlos Acuña, que hizo esta página.</p>
+  <p class="m" style="margin:0">¿Algo no funciona? Cuenta qué estabas haciendo y qué pasó. El mensaje le llega a Carlos Acuña, que hizo esta página.</p>
   <label>¿Qué pasó?<textarea id="repMsg" rows="4" maxlength="1000" placeholder="Por ejemplo: toqué Publicar este libro y no pasó nada"></textarea></label>
   <label>Tu nombre o celular <small>Opcional, por si hay que preguntarte algo</small><input id="repWho" maxlength="80"></label>
   <p class="m" style="margin:0;font-size:14px">Junto con tu mensaje se envían algunos datos técnicos: la sección donde estabas, los últimos errores, tu navegador y el tamaño de tu pantalla.</p>
@@ -340,8 +345,8 @@ async function loadOffers(){
 }
 
 /* shelf of spines */
-{ const s = $('shelf'), cols = ['#ffe24a','#ff7a5c','#ffffff','#8fd3ff','#b7f0a8','#ffb3d1','#c9b8ff'];
-  const draw = () => { const W = s.clientWidth; let x = 0, i = 0, h = ''; while (x < W) { const w = 12 + (i*7)%14, ht = 22 + (i*13)%22; h += `<rect x="${x}" y="${46-ht}" width="${w}" height="${ht}" rx="2" fill="${cols[i%cols.length]}" opacity="${i%5===0?.55:.9}"/>`; x += w + 3; i++; } s.innerHTML = h + '<rect x="0" y="44" width="100%" height="2" fill="#ffffff" opacity=".6"/>'; };
+{ const s = $('shelf'), cols = ['#c4b5fd','#8b5cf6','#f2b27d','#4c2d91','#91d49f','#a78bfa','#e7851b','#47bc69'];
+  const draw = () => { const W = s.clientWidth; let x = 0, i = 0, h = ''; while (x < W) { const w = 12 + (i*7)%14, ht = 22 + (i*13)%22; h += `<rect x="${x}" y="${46-ht}" width="${w}" height="${ht}" rx="2" fill="${cols[i%cols.length]}" opacity="${i%5===0?.55:.9}"/>`; x += w + 3; i++; } s.innerHTML = h + '<rect x="0" y="44" width="100%" height="2" fill="#4c2d91" opacity=".35"/>'; };
   const shelfObs = new ResizeObserver(draw); shelfObs.observe(s); }
 
 /* catalog */
@@ -426,18 +431,6 @@ function renderOffers(){
 /* vender */
 let seller = store.get('seller');
 function toStep(n){ $('s1').hidden = n !== 1; $('s2').hidden = n !== 2; if (n === 2) { $('okPub').hidden = true; loadPublished(); } }
-function fillLevels(){ $('lv').innerHTML = LEVELS.map(l => `<option>${esc(l)}</option>`).join(''); fillBooks(); }
-function fillBooks(){ const lv = $('lv').value; $('bk').innerHTML = BOOKS.filter(b => b.nivel === lv).map(b => `<option>${esc(b.titulo)}</option>`).join('') + '<option value="__otro">Otro libro de este curso</option>'; edReset(); }
-function reqEd(){ const b = BOOKS.find(x => x.nivel === $('lv').value && x.titulo === $('bk').value); return b ? (b.editorial || '') : ''; }
-function edReset(){
-  const otro = $('bk').value === '__otro', req = reqEd(), free = !req || /a elecci/i.test(req);
-  $('otroL').hidden = !otro; $('edreq').textContent = req || 'no indicada';
-  document.querySelectorAll('#edq input').forEach(i => i.checked = false); $('edtx').value = '';
-  $('edbox').firstElementChild.hidden = otro; $('edq').hidden = otro || free; $('edL').hidden = !(otro || free);
-}
-$('lv').addEventListener('change', fillBooks);
-$('bk').addEventListener('change', edReset);
-$('edq').addEventListener('change', () => { $('edL').hidden = (document.querySelector('#edq input:checked') || {}).value !== 'no'; });
 $('f1').addEventListener('submit', e => {
   e.preventDefault();
   const nombre = $('nom').value.trim(), c1 = normCel($('cel1').value), c2 = normCel($('cel2').value);
@@ -447,28 +440,78 @@ $('f1').addEventListener('submit', e => {
 });
 function showSeller(){ $('whoTxt').textContent = `${seller.nombre} · ${showCel(seller.cel)}`; }
 $('chg').addEventListener('click', () => { $('nom').value = seller.nombre; $('cel1').value = $('cel2').value = ''; toStep(1); });
-let pendingFoto = '';
-$('ft').addEventListener('change', async () => {
-  const f = $('ft').files[0]; pendingFoto = ''; $('ftp').hidden = true; if (!f) return;
-  try { pendingFoto = await shrink(f); $('ftp').src = pendingFoto; $('ftp').hidden = false; $('e2').textContent = ''; }
-  catch (err) { $('e2').textContent = 'No se pudo leer esa foto, prueba con otra.'; $('ft').value = ''; }
+let vpicked = new Set(store.get('vlvs') || []);
+const sel = new Map(), MAXPUB = 15, PH = '<div class="thumb ph">sin foto</div>';
+let uid = 0;
+const pkRow = (k, inner) => `<label class="pk"><input type="checkbox" data-k="${esc(k)}"${sel.has(k) ? ' checked' : ''}><span>${inner}</span></label>`;
+function renderVLv(){ $('vlv').innerHTML = LEVELS.map(l => `<button class="chip" type="button" aria-pressed="${vpicked.has(l)}" data-l="${esc(l)}">${esc(l)}</button>`).join(''); }
+function renderPick(){
+  const lvs = LEVELS.filter(l => vpicked.has(l));
+  $('vpick').innerHTML = !lvs.length ? '<p class="none">Elige uno o más cursos para ver sus libros.</p>' : lvs.map(l => `<fieldset class="pick"><legend>${esc(l)}</legend>${
+    BOOKS.filter(b => b.nivel === l).map(b => pkRow(l + '|' + b.titulo, `<b>${esc(b.titulo)}</b><span class="m">${esc([b.autor, b.editorial].filter(Boolean).join(' · '))}</span>`)).join('')
+  }${pkRow(l + '|', '<b>Otro libro de este curso</b><span class="m">Escribes el título después</span>')}</fieldset>`).join('');
+}
+function syncPub(){
+  const n = sel.size;
+  $('vfill').hidden = $('pub').hidden = !n;
+  $('pub').textContent = n === 1 ? 'Publicar este libro' : `Publicar ${n} libros`;
+  $('e2').textContent = n > MAXPUB ? `Puedes publicar hasta ${MAXPUB} libros a la vez. Quita ${n - MAXPUB} y publícalos después.` : '';
+}
+function addCard(k){
+  const [nivel, titulo] = k.split('|'), b = titulo ? BOOKS.find(x => x.nivel === nivel && x.titulo === titulo) : null, n = ++uid;
+  const req = b ? (b.editorial || '') : '', ask = !!req && !/a elecci/i.test(req);
+  const el = document.createElement('div'); el.className = 'vc'; el.dataset.k = k; el._req = req; el._b = b; el._foto = '';
+  el.innerHTML = `<div class="vch"><span data-th>${PH}</span><div><b class="t">${b ? esc(b.titulo) : 'Otro libro'}</b><div class="m">${esc(nivel)}${b && b.autor ? ' · ' + esc(b.autor) : ''}</div></div><button type="button" class="x" data-rm>Quitar</button></div>
+    ${b ? '' : '<label>Título del libro<input data-f="titulo" maxlength="150"></label>'}
+    ${ask ? `<div class="edq"><div>Edición que pide el colegio: <b>${esc(req)}</b></div><div class="seg"><label><input type="radio" data-ed name="ed${n}" value="si">Es de esta editorial</label><label><input type="radio" data-ed name="ed${n}" value="no">Es de otra editorial</label></div><label data-edl hidden>Editorial de tu ejemplar<input data-f="edtx" maxlength="80"></label></div>`
+          : `<label>Editorial de tu ejemplar${req ? ` <small>${esc(req)}</small>` : ''}<input data-f="edtx" maxlength="80"></label>`}
+    <div><b style="font-size:15px">Estado</b><div class="seg">${['Como nuevo','Bueno','Gastado'].map(v => `<label><input type="radio" data-es name="es${n}" value="${v}">${v}</label>`).join('')}</div></div>
+    <div class="two"><label>Precio en pesos<input data-f="precio" type="number" inputmode="numeric" min="0" max="200000" step="500" placeholder="5000"></label><label>Nota<input data-f="nota" maxlength="120" placeholder="Opcional: rayas, forrado…"></label></div>
+    <label>Foto de la tapa <small>Opcional. En el celular puedes tomarla o elegirla de tu galería.</small><input data-f="foto" type="file" accept="image/*"></label>
+    <p class="err" role="alert"></p>`;
+  sel.set(k, el); $('vitems').append(el); $('okPub').hidden = true; syncPub();
+}
+function dropCard(k){
+  const el = sel.get(k); if (el) el.remove(); sel.delete(k);
+  const cb = [...$('vpick').querySelectorAll('input[data-k]')].find(i => i.dataset.k === k); if (cb) cb.checked = false;
+  syncPub();
+}
+function readCard(el){
+  const q = x => el.querySelector(x), b = el._b, nivel = el.dataset.k.split('|')[0];
+  const titulo = b ? b.titulo : q('[data-f=titulo]').value.trim();
+  const ask = !!q('[data-ed]'), edAns = (q('[data-ed]:checked') || {}).value;
+  const editorial = ask && edAns === 'si' ? el._req : q('[data-f=edtx]').value.trim();
+  const estado = (q('[data-es]:checked') || {}).value, pv = q('[data-f=precio]').value, precio = Number(pv);
+  const err = !titulo ? 'Escribe el título del libro.' : (ask && !edAns) ? 'Indica si tu ejemplar es de la editorial que pide el colegio.' : !editorial ? 'Escribe la editorial de tu ejemplar.' : !estado ? 'Elige el estado del libro.' : (pv === '' || !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
+  return {err, item: {nivel, titulo, editorial, estado, precio: Math.round(precio), nota: q('[data-f=nota]').value.trim(), foto: el._foto}};
+}
+$('vlv').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const l = b.dataset.l; vpicked.has(l) ? vpicked.delete(l) : vpicked.add(l); store.set('vlvs', [...vpicked]); renderVLv(); renderPick(); });
+$('vpick').addEventListener('change', e => { const k = e.target.dataset.k; if (k == null) return; e.target.checked ? addCard(k) : dropCard(k); });
+$('vitems').addEventListener('click', e => { if (e.target.closest('[data-rm]')) dropCard(e.target.closest('.vc').dataset.k); });
+$('vitems').addEventListener('change', async e => {
+  const el = e.target.closest('.vc'); if (!el) return;
+  if (e.target.matches('[data-ed]')) el.querySelector('[data-edl]').hidden = e.target.value !== 'no';
+  if (e.target.dataset.f !== 'foto') return;
+  const f = e.target.files[0], th = el.querySelector('[data-th]'), er = el.querySelector('.err'); el._foto = ''; th.innerHTML = PH;
+  if (!f) return;
+  try { el._foto = await shrink(f); th.innerHTML = `<img class="thumb" src="${el._foto}" alt="">`; er.textContent = ''; }
+  catch (err) { er.textContent = 'No se pudo leer esa foto, prueba con otra.'; e.target.value = ''; }
 });
 $('f2').addEventListener('submit', async e => {
   e.preventDefault();
-  const otro = $('bk').value === '__otro', titulo = (otro ? $('otro').value : $('bk').value).trim();
-  const estado = (document.querySelector('#est input:checked') || {}).value, precio = Number($('pr').value);
-  const edAns = (document.querySelector('#edq input:checked') || {}).value, edAsk = !$('edq').hidden;
-  const editorial = (edAsk && edAns === 'si') ? reqEd() : $('edtx').value.trim();
-  $('e2').textContent = !titulo ? 'Escribe el título del libro.' : (edAsk && !edAns) ? 'Indica si tu ejemplar es de la editorial que pide el colegio.' : !editorial ? 'Escribe la editorial de tu ejemplar.' : !estado ? 'Elige el estado del libro.' : ($('pr').value === '' || !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
-  if ($('e2').textContent) return;
-  const item = {nivel:$('lv').value, titulo, editorial, estado, precio:Math.round(precio), nota:$('nt').value.trim(), foto:pendingFoto};
-  $('pub').disabled = true; $('pub').textContent = 'Publicando…'; $('okPub').hidden = true;
-  const r = await api({action:'add', nombre:seller.nombre, cel:seller.cel, items:[item]});
-  $('pub').disabled = false; $('pub').textContent = 'Publicar este libro';
+  const cards = [...sel.values()];
+  if (!cards.length) { $('e2').textContent = 'Marca al menos un libro.'; return; }
+  if (cards.length > MAXPUB) { syncPub(); return; }
+  const items = []; let first = null;
+  for (const el of cards) { const r = readCard(el); el.querySelector('.err').textContent = r.err; el.classList.toggle('bad', !!r.err); if (r.err && !first) first = el; items.push(r.item); }
+  if (first) { $('e2').textContent = 'Falta completar algún libro, revisa los marcados en rojo.'; first.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  const btn = $('pub'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Publicando…'; $('e2').textContent = ''; $('okPub').hidden = true;
+  const r = await api({action:'add', nombre:seller.nombre, cel:seller.cel, items});
+  btn.disabled = false; btn.textContent = label;
   if (!r.ok) { $('e2').textContent = ERR[r.error] || ERR.server; return; }
-  pendingFoto = ''; $('ft').value = ''; $('ftp').hidden = true;
-  $('pr').value = ''; $('nt').value = ''; $('otro').value = ''; document.querySelectorAll('#est input').forEach(i => i.checked = false); edReset();
-  $('okPub').textContent = `Listo, "${titulo}" ya está a la venta. Te escribirán al ${showCel(seller.cel)}. Puedes publicar otro.`; $('okPub').hidden = false;
+  for (const k of [...sel.keys()]) dropCard(k);
+  $('okPub').textContent = (items.length === 1 ? `Listo, "${items[0].titulo}" ya está a la venta.` : `Listo, tus ${items.length} libros ya están a la venta.`) + ` Te escribirán al ${showCel(seller.cel)}. Puedes publicar más.`;
+  $('okPub').hidden = false; $('okPub').scrollIntoView({behavior:'smooth', block:'center'});
   loadPublished(); loadOffers();
 });
 async function loadPublished(){
@@ -560,7 +603,7 @@ $('frep').addEventListener('submit', async e => {
   $('frep').hidden = true; $('repOk').hidden = false; $('repClose').focus();
 });
 
-fillLevels();
+renderVLv(); renderPick();
 if (seller && seller.cel) { showSeller(); toStep(2); } else toStep(1);
 renderCat(); route(); loadOffers();
 }
