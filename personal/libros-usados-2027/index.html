@@ -30,7 +30,7 @@ header{background:var(--blue);color:#fff;padding-top:clamp(24px,4vw,44px);positi
 header a{color:#fff}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .home{font-family:Archivo;font-weight:800;font-size:clamp(32px,6vw,50px);text-decoration:none;letter-spacing:-.01em}
-.sub{opacity:.9;max-width:52ch;margin:10px 0 22px}
+.intro{opacity:.92;max-width:52ch;margin:10px 0 22px}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:22px}
 .big{display:flex;flex-direction:column;gap:4px;background:#fff;color:#141a26;border-radius:14px;padding:16px 18px;text-decoration:none;min-height:96px;border:3px solid transparent}
 .big b{font-family:Archivo;font-size:21px;line-height:1.1}.big span{font-size:15px;color:#4a5466}
@@ -106,6 +106,9 @@ label small{font-weight:400;color:var(--mute)}
 .inl{display:flex;gap:8px;align-items:center;font-weight:400}.inl input{width:22px;min-height:22px}
 #ftp{width:96px;height:128px}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 14px}.btn.sm{font-size:15px;min-height:44px;padding:10px 16px}
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialog h2{font-size:24px}textarea{resize:vertical}
 @media(max-width:640px){.btns{grid-template-columns:minmax(0,1fr)}.big{min-height:0}.offer{grid-template-columns:auto minmax(0,1fr)}.offer .wa{grid-column:2;justify-self:start}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
@@ -114,7 +117,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);fo
 <header>
  <div class="wrap">
   <div class="top"><a class="home" href="#inicio">Libros usados 2027</a><span>Scuola Italiana · lecturas complementarias</span></div>
-  <p class="sub">Vende los libros que ya no usas y encuentra los del próximo año entre apoderados. Te contactas directo por WhatsApp.</p>
+  <p class="intro">Vende los libros que ya no usas y encuentra los del próximo año entre apoderados. Te contactas directo por WhatsApp.</p>
   <nav class="btns" aria-label="Acciones">
    <a class="big" href="#vender" data-v="vender"><b>Quiero vender</b><span>Publica tus libros con su estado y precio</span></a>
    <a class="big" href="#comprar" data-v="comprar"><b>Quiero comprar</b><span>Elige el curso y escribe al vendedor</span></a>
@@ -197,7 +200,20 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);fo
  </section>
 </main>
 
-<footer><div class="wrap">Página hecha por apoderados, no es un canal oficial del colegio. La lista de lecturas viene de la publicación del Centro di Genitori en <a href="https://cdg.cl/ol2027/">cdg.cl/ol2027</a>; antes de comprar revisa curso, editorial y edición.</div></footer>
+<footer><div class="wrap"><p>Marketplace elaborado por Carlos Acuña. No es un canal oficial del colegio. La lista de lecturas viene de la publicación del Centro di Genitori en <a href="https://cdg.cl/ol2027/">cdg.cl/ol2027</a>; antes de comprar revisa curso, editorial y edición.</p><button class="btn alt sm" type="button" id="repBtn">Reportar un problema técnico</button></div></footer>
+
+<dialog id="rep" aria-labelledby="repT">
+ <h2 id="repT">Reportar un problema técnico</h2>
+ <form class="form" id="frep" novalidate>
+  <p class="m" style="margin:0">Cuenta qué estabas haciendo y qué pasó. El mensaje le llega a Carlos Acuña, que hizo esta página.</p>
+  <label>¿Qué pasó?<textarea id="repMsg" rows="4" maxlength="1000" placeholder="Por ejemplo: toqué Publicar este libro y no pasó nada"></textarea></label>
+  <label>Tu nombre o celular <small>Opcional, por si hay que preguntarte algo</small><input id="repWho" maxlength="80"></label>
+  <p class="m" style="margin:0;font-size:14px">Junto con tu mensaje se envían algunos datos técnicos: la sección donde estabas, los últimos errores, tu navegador y el tamaño de tu pantalla.</p>
+  <p class="err" id="eRep" role="alert"></p>
+  <div class="acts"><button class="btn" id="repSend">Enviar</button><button class="btn alt" type="button" id="repX">Cancelar</button></div>
+ </form>
+ <div id="repOk" class="form" hidden><p class="ok" style="margin:0">Listo, gracias. Tu mensaje se envió.</p><button class="btn alt" type="button" id="repClose">Cerrar</button></div>
+</dialog>
 
 <script>
 {
@@ -302,11 +318,19 @@ function normCel(v){ let d = String(v||'').replace(/\D/g,''); if (d.length === 9
 const showCel = c => '+56 9 ' + c.slice(3,7) + ' ' + c.slice(7);
 
 let offers = [], loaded = false, loadErr = false;
+/* recent errors, sent along with a problem report */
+const LOG = [];
+const logErr = s => { LOG.push(new Date().toTimeString().slice(0,8) + ' ' + String(s).slice(0,160)); if (LOG.length > 8) LOG.shift(); };
+addEventListener('error', e => logErr('JS ' + e.message + ' (línea ' + e.lineno + ')'));
+addEventListener('unhandledrejection', e => logErr('Promise ' + (e.reason && e.reason.message || e.reason)));
 async function api(body){
+  let r;
   try {
-    const r = body ? await fetch(API, {method:'POST', body: JSON.stringify(body)}) : await fetch(API);
-    return await r.json();
-  } catch(e) { return {ok:false, error:'net'}; }
+    const res = body ? await fetch(API, {method:'POST', body: JSON.stringify(body)}) : await fetch(API);
+    r = (await res.json()) || {ok:false, error:'server'};
+  } catch(e) { r = {ok:false, error:'net'}; }
+  if (!r.ok) logErr('API ' + (body ? body.action : 'list') + ': ' + r.error);
+  return r;
 }
 async function loadOffers(){
   const r = await api();
@@ -514,6 +538,27 @@ function route(){
   if (v !== 'inicio') window.scrollTo({top: document.querySelector('header').offsetHeight - 10});
 }
 window.addEventListener('hashchange', route);
+
+/* problem report: goes to the backend, which keeps it in the sheet and sends it to Carlos on Telegram */
+$('repBtn').onclick = () => {
+  $('repMsg').value = ''; $('eRep').textContent = ''; $('frep').hidden = false; $('repOk').hidden = true;
+  if (!$('repWho').value && seller && seller.cel) $('repWho').value = (seller.nombre || '') + ' ' + showCel(seller.cel);
+  $('rep').showModal(); $('repMsg').focus();
+};
+$('repX').onclick = $('repClose').onclick = () => $('rep').close();
+$('frep').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('repMsg').value.trim();
+  if (msg.length < 3) { $('eRep').textContent = 'Cuenta brevemente qué pasó.'; return; }
+  const b = $('repSend'); b.disabled = true; b.textContent = 'Enviando…'; $('eRep').textContent = '';
+  const ctx = ['vista ' + (location.hash || '#inicio') + (location.hash === '#vender' ? ($('s2').hidden ? ' paso 1' : ' paso 2') : ''),
+    'pantalla ' + innerWidth + 'x' + innerHeight, 'ofertas ' + (loadErr ? 'error' : offers.length),
+    'errores: ' + (LOG.join(' | ') || 'ninguno'), navigator.userAgent].join(' · ');
+  const r = await api({action:'report', msg, contacto: $('repWho').value.trim(), ctx});
+  b.disabled = false; b.textContent = 'Enviar';
+  if (!r.ok) { $('eRep').textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'; return; }
+  $('frep').hidden = true; $('repOk').hidden = false; $('repClose').focus();
+});
 
 fillLevels();
 if (seller && seller.cel) { showSeller(); toStep(2); } else toStep(1);
