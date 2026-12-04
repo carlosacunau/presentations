@@ -50,7 +50,19 @@ input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible
 .lvl{margin-top:22px}
 .lvl h3{font-size:20px;padding:6px 0;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
 .lvl h3 small{font:400 14px "Atkinson Hyperlegible";color:var(--mute)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:0 0 4px;background:var(--bg);scrollbar-width:thin}
+.jump .chip{flex:none;padding:6px 12px;min-height:40px}
+@media(min-width:900px){.jump{position:sticky;top:0;z-index:2}}
+.lvl{scroll-margin-top:64px}
+.bk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:700px){.bk{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+.sub{grid-column:1/-1;font-weight:700;color:var(--mute);font-size:14px;padding-top:6px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.3;text-decoration:none;color:inherit}
+.tile .t{font-size:15px;line-height:1.2;margin-bottom:2px}
+.tile .m{font-size:13px}
+.tile .note{margin:2px 0 0;font-size:12.5px}
+.tile .foot{margin-top:auto;padding-top:6px;font-size:13px}
+.tile.has{border:1.5px solid var(--blue2);background:light-dark(#f1f4ff,#18203a)}
 .t{font-weight:700}.m{color:var(--mute);font-size:15px}
 .note{display:inline-block;font-size:13px;color:var(--red);font-weight:700;margin-left:6px}
 .sale{font-size:14px;white-space:nowrap;text-align:right}
@@ -117,7 +129,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);fo
   <h2>Lecturas 2027 por curso</h2>
   <p class="lead">Todos los cursos en una sola lista. Al lado de cada libro ves cuántos hay a la venta y desde qué precio.</p>
   <div class="warn"><b>Antes de comprar:</b> comprueba el curso, la edición (editorial) y el estado del ejemplar. El colegio advierte que podría haber cambios excepcionales por falta de stock.</div>
-  <div class="bar"><input class="search" id="q" type="search" placeholder="Buscar título o autor" aria-label="Buscar título o autor"><span class="m" id="qstat"></span></div>
+  <div class="bar"><input class="search" id="q" type="search" placeholder="Buscar título, autor o editorial" aria-label="Buscar título, autor o editorial"><span class="m" id="qstat"></span></div>
+  <div class="jump" id="jump" aria-label="Ir a un curso"></div>
   <div id="cat"></div>
  </section>
 
@@ -310,25 +323,30 @@ async function loadOffers(){
 /* catalog */
 function stats(){ const m = {}; for (const o of offers) { const k = key(o.nivel,o.titulo); (m[k] ||= []).push(o); } return m; }
 function renderCat(){
-  const q = $('q').value.trim().toLowerCase(), st = stats();
-  let html = '', shown = 0;
-  for (const lv of LEVELS) {
-    const list = BOOKS.filter(b => b.nivel === lv && (!q || (b.titulo + ' ' + (b.autor||'')).toLowerCase().includes(q)));
-    if (!list.length) continue;
+  const q = $('q').value.trim().toLowerCase(), st = stats(), lvls = [];
+  let html = '';
+  LEVELS.forEach((lv, i) => {
+    const list = BOOKS.filter(b => b.nivel === lv && (!q || (b.titulo + ' ' + (b.autor||'') + ' ' + (b.editorial||'')).toLowerCase().includes(q)));
+    if (!list.length) return;
+    lvls.push([lv, i]);
     const onSale = offers.filter(o => o.nivel === lv).length;
-    html += `<div class="lvl"><h3>${esc(lv)}<small>${list.length} ${list.length===1?'título':'títulos'}${onSale?` · ${onSale} a la venta`:''}</small></h3>`;
+    html += `<section class="lvl" id="L${i}"><h3>${esc(lv)}<small>${list.length} ${list.length===1?'título':'títulos'}${onSale?` · ${onSale} a la venta`:''}</small></h3><div class="bk">`;
     let last = '';
     for (const b of list) {
-      if (b.asig !== last) { if (b.asig !== 'Lenguaje' || last) html += `<div class="m" style="padding-top:10px;font-weight:700">${esc(SUBJ[b.asig]||b.asig)}</div>`; last = b.asig; }
+      if (b.asig !== last) { if (b.asig !== 'Lenguaje' || last) html += `<div class="sub">${esc(SUBJ[b.asig]||b.asig)}</div>`; last = b.asig; }
       const o = st[key(b.nivel,b.titulo)] || [], min = o.length ? Math.min(...o.map(x => x.precio)) : 0;
-      html += `<div class="row"><div><span class="t">${esc(b.titulo)}</span>${b.nota?`<span class="note">${esc(b.nota)}</span>`:''}${b.autor?`<div class="m">${esc(b.autor)}</div>`:''}${b.editorial?`<div class="ed">Edición: <b>${esc(b.editorial)}</b></div>`:''}</div><div class="sale">${o.length?`<a href="#comprar" data-lv="${esc(lv)}"><span class="tag">${o.length} a la venta</span></a><div class="m">desde ${clp(min)}</div>`:(loaded?'<span class="none">sin ofertas</span>':'')}</div></div>`;
-      shown++;
+      const body = `<span class="t">${esc(b.titulo)}</span>${b.autor?`<span class="m">${esc(b.autor)}</span>`:''}${b.editorial?`<span>Edición: <b>${esc(b.editorial)}</b></span>`:''}${b.nota?`<span class="note">${esc(b.nota)}</span>`:''}`;
+      html += o.length
+        ? `<a class="tile has" href="#comprar" data-lv="${esc(lv)}">${body}<span class="foot"><span class="tag">${o.length} a la venta</span> desde ${clp(min)}</span></a>`
+        : `<div class="tile">${body}${loaded?'<span class="foot none">sin ofertas</span>':''}</div>`;
     }
-    html += '</div>';
-  }
+    html += '</div></section>';
+  });
   $('cat').innerHTML = html || '<p class="state">Ningún libro coincide con la búsqueda.</p>';
+  $('jump').innerHTML = lvls.map(([lv, i]) => `<button class="chip" type="button" data-j="${i}">${esc(lv)}</button>`).join('');
   $('qstat').textContent = !loaded ? 'Cargando ofertas…' : loadErr ? 'No se pudieron cargar las ofertas.' : `${offers.length} ${offers.length===1?'libro':'libros'} a la venta`;
 }
+$('jump').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) $('L' + b.dataset.j).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); });
 $('q').addEventListener('input', renderCat);
 $('cat').addEventListener('click', e => { const a = e.target.closest('[data-lv]'); if (a) { picked = new Set([a.dataset.lv]); store.set('lvs', [...picked]); } });
 
