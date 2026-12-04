@@ -127,6 +127,7 @@ dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialo
 @media(max-width:640px){.btns{grid-template-columns:minmax(0,1fr)}.big{min-height:0}.offer{grid-template-columns:auto minmax(0,1fr)}.offer .wa{grid-column:2;justify-self:start}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
+<script data-goatcounter="https://fibalabs.goatcounter.com/count" data-goatcounter-settings='{"path":"/libros-usados-2027/"}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -330,6 +331,8 @@ const showCel = c => '+56 9 ' + c.slice(3,7) + ' ' + c.slice(7);
 
 let offers = [], loaded = false, loadErr = false;
 /* recent errors, sent along with a problem report */
+const gc = p => { try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: p, title: p, event: true}); } catch(e) {} };
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.wa')) gc('libros-whatsapp'); });
 const LOG = [];
 const logErr = s => { LOG.push(new Date().toTimeString().slice(0,8) + ' ' + String(s).slice(0,160)); if (LOG.length > 8) LOG.shift(); };
 addEventListener('error', e => logErr('JS ' + e.message + ' (línea ' + e.lineno + ')'));
@@ -520,6 +523,7 @@ $('f2').addEventListener('submit', async e => {
   const r = await api({action:'add', nombre:seller.nombre, cel:seller.cel, items});
   btn.disabled = false; btn.textContent = label;
   if (!r.ok) { $('e2').textContent = ERR[r.error] || ERR.server; return; }
+  gc('libros-publicar');
   for (const k of [...sel.keys()]) dropCard(k);
   $('okPub').textContent = (items.length === 1 ? `Listo, "${items[0].titulo}" ya está a la venta.` : `Listo, tus ${items.length} libros ya están a la venta.`) + ` Te escribirán al ${showCel(seller.cel)}. Puedes publicar más.`;
   $('okPub').hidden = false; $('okPub').scrollIntoView({behavior:'smooth', block:'center'});
@@ -580,6 +584,7 @@ $('mine').addEventListener('click', async e => {
   const f = b.closest('form'); b.disabled = true;
   const r = await api({action:'sold', cel:mineCel, ids:[f.dataset.id]});
   if (!r.ok) { f.querySelector('.err').textContent = ERR[r.error] || ERR.server; b.disabled = false; return; }
+  gc('libros-vendido');
   loadMine('Listo, el libro salió de la lista.'); loadOffers();
 });
 
