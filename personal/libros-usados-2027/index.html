@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<!-- lifecycle: keep -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libros usados 2027</title>
+<meta name="description" content="Compra y vende los libros de lectura 2027 de la Scuola entre apoderados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly noticeboard between school parents, quick to use on a phone at pickup.
+   IDEA: the school library shelf; each book spine is a title someone can pass on.
+   PICTURE: a shelf of spines along the cobalt header, then the working catalog itself.
+   COLOUR and TYPE: notebook cobalt, sticky-note yellow price tags, one red accent; Archivo + Atkinson Hyperlegible.
+   LAYOUT: modest title, three big buttons, the catalog below; each flow is one calm column. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#141a26,#eef1f8);--mute:light-dark(#5a6475,#a3acbd);
+ --line:light-dark(#e3e6ee,#273044);--card:light-dark(#f5f7fb,#161d2c);
+ --blue:#2741d6;--blue2:light-dark(#2741d6,#7d93ff);--tag:light-dark(#fff1a8,#4a4217);--tagink:light-dark(#3d3500,#fff1a8);
+ --red:light-dark(#d6332a,#ff7a70);--wa:#1d8f4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:var(--blue2)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--blue);color:#fff;padding-top:clamp(24px,4vw,44px);position:relative}
+header a{color:#fff}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.home{font-family:Archivo;font-weight:800;font-size:clamp(32px,6vw,50px);text-decoration:none;letter-spacing:-.01em}
+.sub{opacity:.9;max-width:52ch;margin:10px 0 22px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:22px}
+.big{display:flex;flex-direction:column;gap:4px;background:#fff;color:#141a26;border-radius:14px;padding:16px 18px;text-decoration:none;min-height:96px;border:3px solid transparent}
+.big b{font-family:Archivo;font-size:21px;line-height:1.1}.big span{font-size:15px;color:#4a5466}
+.big:hover,.big:focus-visible{border-color:#ffe24a;outline:none}
+.big.on{background:#ffe24a}
+.shelf{display:block;width:100%;height:46px}
+main{padding:28px 0 60px}
+.view[hidden]{display:none}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
+.chip{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+.search{max-width:320px;flex:1 1 220px}
+.lvl{margin-top:22px}
+.lvl h3{font-size:20px;padding:6px 0;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.lvl h3 small{font:400 14px "Atkinson Hyperlegible";color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.t{font-weight:700}.m{color:var(--mute);font-size:15px}
+.note{display:inline-block;font-size:13px;color:var(--red);font-weight:700;margin-left:6px}
+.sale{font-size:14px;white-space:nowrap;text-align:right}
+.tag{display:inline-block;background:var(--tag);color:var(--tagink);border-radius:6px;padding:2px 9px;font-weight:700;white-space:nowrap}
+.none{color:var(--mute)}
+.form{max-width:560px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+label small{font-weight:400;color:var(--mute)}
+.btn{font:700 17px Archivo,system-ui;border:0;border-radius:12px;padding:14px 20px;min-height:50px;cursor:pointer;background:var(--blue);color:#fff;justify-self:start}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:0}
+.ok{background:var(--card);border:1.5px solid var(--wa);padding:14px 16px;border-radius:10px}
+.warn{background:light-dark(#fff6d6,#2e2810);border:1.5px solid light-dark(#e6c64a,#6b5a1c);border-radius:12px;padding:14px 16px;margin:0 0 20px;max-width:760px}
+.warn b{color:light-dark(#7a4b00,#ffd36b)}
+.ed{font-size:15px;margin-top:2px}.ed.good{color:light-dark(#1d6b3c,#7fdca3)}.ed.bad{color:var(--red);font-weight:700}
+.edbox{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.edbox .estados label{background:var(--bg)}
+.who{background:var(--card);padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.estados{display:grid;gap:8px}
+.estados label{display:flex;gap:10px;align-items:center;font-weight:400;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.estados input{width:22px;min-height:22px;accent-color:var(--blue)}
+.estados b{min-width:7.5em}
+.cart{display:grid;gap:8px;margin:4px 0}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:10px 12px}
+.x{font:inherit;background:none;border:0;color:var(--red);cursor:pointer;min-height:44px;min-width:44px;font-weight:700}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.wa{display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 14px;min-height:44px;white-space:nowrap}
+.wa svg{width:18px;height:18px}
+.chk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer}
+.chk input{width:22px;min-height:22px;accent-color:var(--blue)}
+.state{color:var(--mute);padding:14px 0}
+.thumb{width:64px;height:86px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--card);display:block}
+.ph{display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
+.offer{grid-template-columns:auto minmax(0,1fr) auto}
+.ci{grid-template-columns:auto minmax(0,1fr) auto}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;margin-bottom:16px}
+.cardtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.inl{display:flex;gap:8px;align-items:center;font-weight:400}.inl input{width:22px;min-height:22px}
+#ftp{width:96px;height:128px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:640px){.btns{grid-template-columns:minmax(0,1fr)}.big{min-height:0}.offer{grid-template-columns:auto minmax(0,1fr)}.offer .wa{grid-column:2;justify-self:start}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><a class="home" href="#inicio">Libros usados 2027</a><span>Scuola Italiana · lecturas complementarias</span></div>
+  <p class="sub">Vende los libros que ya no usas y encuentra los del próximo año entre apoderados. Te contactas directo por WhatsApp.</p>
+  <nav class="btns" aria-label="Acciones">
+   <a class="big" href="#vender" data-v="vender"><b>Quiero vender</b><span>Publica tus libros con su estado y precio</span></a>
+   <a class="big" href="#comprar" data-v="comprar"><b>Quiero comprar</b><span>Elige el curso y escribe al vendedor</span></a>
+   <a class="big" href="#vendidos" data-v="vendidos"><b>Editar o marcar vendido</b><span>Cambia precio, estado o foto, o saca lo que vendiste</span></a>
+  </nav>
+ </div>
+ <svg class="shelf" id="shelf" aria-hidden="true"></svg>
+</header>
+
+<main class="wrap">
+ <section class="view" id="v-inicio">
+  <h2>Lecturas 2027 por curso</h2>
+  <p class="lead">Todos los cursos en una sola lista. Al lado de cada libro ves cuántos hay a la venta y desde qué precio.</p>
+  <div class="warn"><b>Antes de comprar:</b> comprueba el curso, la edición (editorial) y el estado del ejemplar. El colegio advierte que podría haber cambios excepcionales por falta de stock.</div>
+  <div class="bar"><input class="search" id="q" type="search" placeholder="Buscar título o autor" aria-label="Buscar título o autor"><span class="m" id="qstat"></span></div>
+  <div id="cat"></div>
+ </section>
+
+ <section class="view" id="v-vender" hidden>
+  <div id="s1">
+   <h2>Quiero vender</h2>
+   <p class="lead">Primero tus datos. Tu nombre y celular se muestran junto a tus libros para que te escriban por WhatsApp.</p>
+   <form class="form" id="f1" novalidate>
+    <label>Nombre <small>El nombre que verán los compradores, por ejemplo "Paula, mamá de Tomás 3°B"</small><input id="nom" autocomplete="name" maxlength="60" required></label>
+    <label>Celular <small>Con WhatsApp, 9 dígitos</small><input id="cel1" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678" required></label>
+    <label>Repite tu celular<input id="cel2" type="tel" inputmode="tel" placeholder="9 1234 5678" required></label>
+    <p class="err" id="e1" role="alert"></p>
+    <button class="btn">Continuar</button>
+   </form>
+  </div>
+  <div id="s2" hidden>
+   <h2>Agrega tus libros</h2>
+   <div class="who"><span id="whoTxt"></span><button class="x" type="button" id="chg">Cambiar</button></div>
+   <form class="form" id="f2" novalidate style="margin-top:16px">
+    <label>Curso<select id="lv"></select></label>
+    <label>Libro<select id="bk"></select></label>
+    <label id="otroL" hidden>Título del libro<input id="otro" maxlength="150"></label>
+    <div class="edbox" id="edbox"><div>Edición que pide el colegio: <b id="edreq"></b></div>
+     <div class="estados" id="edq"><label><input type="radio" name="ed" value="si"><span>Mi ejemplar es de esta editorial</span></label><label><input type="radio" name="ed" value="no"><span>Mi ejemplar es de otra editorial</span></label></div>
+     <label id="edL" hidden>Editorial de tu ejemplar<input id="edtx" maxlength="80"></label></div>
+    <div><b style="font-size:15px">Estado</b>
+     <div class="estados" id="est">
+      <label><input type="radio" name="e" value="Como nuevo"><b>Como nuevo</b><span class="m">60 % a 70 % del precio nuevo</span></label>
+      <label><input type="radio" name="e" value="Bueno"><b>Bueno</b><span class="m">uso normal, 40 % a 50 %</span></label>
+      <label><input type="radio" name="e" value="Gastado"><b>Gastado</b><span class="m">completo y legible, 20 % a 30 %</span></label>
+     </div>
+    </div>
+    <label>Precio en pesos <small>Ejemplo: si el libro nuevo cuesta $10.000 y el tuyo está en buen estado, pide entre $4.000 y $5.000</small><input id="pr" type="number" inputmode="numeric" min="0" max="200000" step="500" placeholder="5000"></label>
+    <label>Nota <small>Opcional: rayas, anotaciones, si viene forrado</small><input id="nt" maxlength="120"></label>
+    <label>Foto de la tapa <small>Opcional. En el celular puedes tomarla o elegirla de tu galería. Solo el libro, ojalá con la editorial visible.</small><input id="ft" type="file" accept="image/*"></label>
+    <img id="ftp" class="thumb" hidden alt="Foto del libro">
+    <p class="err" id="e2" role="alert"></p>
+    <div id="okPub" class="ok" hidden></div>
+    <button class="btn" id="pub">Publicar este libro</button>
+   </form>
+   <h3 style="margin:26px 0 8px;font-size:20px">Ya publicaste</h3>
+   <div class="cart" id="cart"><p class="none">Aún no has publicado libros con este celular.</p></div>
+   <p class="m">Para cambiar algo o marcar un libro como vendido, usa <a href="#vendidos">Editar o marcar vendido</a>.</p>
+  </div>
+ </section>
+
+ <section class="view" id="v-comprar" hidden>
+  <h2>Quiero comprar</h2>
+  <p class="lead">Elige uno o más cursos. Toca el botón verde para escribirle al vendedor por WhatsApp.</p>
+  <div class="warn"><b>Antes de comprar:</b> comprueba el curso, la edición (editorial) y el estado del ejemplar. Cada oferta indica si es la editorial que pide el colegio. El colegio advierte que podría haber cambios excepcionales por falta de stock.</div>
+  <div class="bar" id="lvchips"></div>
+  <div id="offers"></div>
+ </section>
+
+ <section class="view" id="v-vendidos" hidden>
+  <h2>Editar o marcar vendido</h2>
+  <p class="lead">Ingresa el celular con que publicaste. Puedes cambiar el estado, el precio, la editorial o la foto de cada libro, o marcarlo como vendido para que salga de la lista.</p>
+  <form class="form" id="f4" novalidate>
+   <label>Celular<input id="cel4" type="tel" inputmode="tel" placeholder="9 1234 5678"></label>
+   <p class="err" id="e4" role="alert"></p>
+   <button class="btn">Ver mis libros</button>
+  </form>
+  <div id="mine" style="max-width:640px;margin-top:20px"></div>
+ </section>
+</main>
+
+<footer><div class="wrap">Página hecha por apoderados, no es un canal oficial del colegio. La lista de lecturas viene de la publicación del Centro di Genitori en <a href="https://cdg.cl/ol2027/">cdg.cl/ol2027</a>; antes de comprar revisa curso, editorial y edición.</div></footer>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbzj1t1Yt4gvlIqRa8p9OGxk_zeO9s4CqNFUH8XcXc_G56fAjX30Tx2JIZXb4CJ2d1cLJA/exec';
+const RAW = `1° Básico|Lenguaje|Abecedario animal|Camilo González|Pehuén|
+1° Básico|Lenguaje|La Minga|Loreto Corvalán|Zig Zag|
+1° Básico|Lenguaje|Beto y Bella buscan al rey Cóndor|Gary Ramos|Zig Zag|
+1° Básico|Lenguaje|El largo viaje del pequeño pudú|Fita Frattini y Alejandra Oviedo|Pehuén|
+1° Básico|Lenguaje|Hay un superhéroe en el jardín|Francisca Bravo Olguín|Akanni|
+2° Básico|Lenguaje|Chile de la A a la Z|Manuel Peña|Everest|
+2° Básico|Lenguaje|De otro mundo|Mónica Tagle|Play Fun Learn Studios|
+2° Básico|Lenguaje|Niños de América|Francisco Palacios|Amanuta|
+2° Básico|Lenguaje|Si todo el mundo fuera|Allison Copoys y Joseph Coelho|Planeta Lector|
+2° Básico|Lenguaje|Pura Agua|Cecilia Beuchat y Josefina Hepp|Zig Zag|
+2° Básico|Lenguaje|La increíble Kindambum y el gato mágico|Fabián Rivas|Altea|Elige 1 de 3
+2° Básico|Lenguaje|La increíble Kindambum y el torneo de mascotas mágicas|Fabián Rivas|Altea|Elige 1 de 3
+2° Básico|Lenguaje|La increíble Kindambum: Viajes locos en el tiempo|Fabián Rivas|B de Blok|Elige 1 de 3
+3° Básico|Lenguaje|Agus y los monstruos: Llega el Sr. Flat|Jaume Copons|Combel|
+3° Básico|Lenguaje|Guía de bolsillo: Nubes del cielo|Diego Ignacio Vásquez Corvalán|Editorial Valparaíso trekking|
+3° Básico|Lenguaje|Guía de bolsillo: Rocas y Minerales de Chile y el mundo|Diego Ignacio Vásquez Corvalán|Editorial Valparaíso trekking|
+3° Básico|Lenguaje|El mago de Oz|L. F. Baum|Vicens Vives|
+3° Básico|Lenguaje|Una manzana con historia|Cecilia Beuchat y Osvaldo Schencke|Zig Zag|
+3° Básico|Lenguaje|Judy Moody salva el planeta|Megan McDonald|Alfaguara Infantil|Elige 1 de 2
+3° Básico|Lenguaje|El absurdo Oxi|Felipe Jordán Jiménez|SM|Elige 1 de 2
+4° Básico|Lenguaje|Papelucho|Marcela Paz|SM|
+4° Básico|Lenguaje|Pajareando|Claudia Ortiz|Ilustraverde|
+4° Básico|Lenguaje|Alicia para niñas y niños|Lewis Carroll|Amanuta|
+4° Básico|Lenguaje|El cerdito de Navidad|J. K. Rowling|Salamandra|Elige 1 de 2
+4° Básico|Lenguaje|La odisea de Ollie|William Joyce|Combel|Elige 1 de 2
+5° Básico|Lenguaje|Leyendas Chilenas|Francisco Ortega|Planeta|Elige 1 · grupo A
+5° Básico|Lenguaje|Alguien toca la puerta|Andrés Montero|SM|Elige 1 · grupo A
+5° Básico|Lenguaje|Charlie y la fábrica de chocolate|Roald Dahl|Santillana|Elige 1 · grupo B
+5° Básico|Lenguaje|Matilda|Roald Dahl|Alfaguara|Elige 1 · grupo B
+5° Básico|Lenguaje|Bichología: Bitácora de una excursión al cerro|Dante y Tomás Vergara|Zig-Zag|
+5° Básico|Lenguaje|Siete reporteros y un periódico|Pilar Lozano|SM|
+5° Básico|Inglés|The Canterville Ghost||Black Cat · Level 5|1er semestre
+5° Básico|Inglés|Ali Baba and the Forty Thieves||Black Cat · Level 5|2° semestre
+6° Básico|Lenguaje|Harry Potter y la piedra filosofal|J. K. Rowling|Salamandra|Elige 1 de 3
+6° Básico|Lenguaje|Percy Jackson. El ladrón del rayo|Rick Riordan|Salamandra|Elige 1 de 3
+6° Básico|Lenguaje|Un monstruo viene a verme|Patrick Ness|Nube de tinta|Elige 1 de 3
+6° Básico|Lenguaje|Pájaro blanco|J. R. Palacio|Nube de tinta|
+6° Básico|Lenguaje|El Acuanauta|Ryan Andrews|Océano Historias Gráficas|Elige 1 · grupo B
+6° Básico|Lenguaje|Nuestro Pacto|Dan Santat|Fondo de Cultura Económica|Elige 1 · grupo B
+6° Básico|Lenguaje|En marcha, movimientos sociales de ayer y hoy|Sofía Montenegro, Karina Letelier y Constanza Rojas|Planeta|
+6° Básico|Inglés|Don Quixote: Adventures of a Spanish Knight||Oxford|1er semestre
+6° Básico|Inglés|The Tempest||Oxford|2° semestre
+7° Básico|Lenguaje|Aprendiz de detective. Un robo muy costoso|William Irish|Vicens Vives|Elige 1 · grupo A
+7° Básico|Lenguaje|El hombre del labio torcido. El carbunclo azul|Arthur Conan Doyle|Vicens Vives|Elige 1 · grupo A
+7° Básico|Lenguaje|Cuando florezcan los cerezos|Liliana Cinetto|Loqueleo|Elige 1 · grupo B
+7° Básico|Lenguaje|El diario de Ana Frank|Ana Frank|Zig-Zag|Elige 1 · grupo B
+7° Básico|Lenguaje|Subterra|Baldomero Lillo|Zig-Zag|
+7° Básico|Lenguaje|El delincuente, el vaso de leche y otros cuentos|Manuel Rojas|Zig-Zag|
+7° Básico|Inglés|The Secret Garden||Helbling|1er semestre
+7° Básico|Inglés|The Angel||Helbling|2° semestre
+8° Básico|Lenguaje|Veinte mil leguas de viaje submarino|Julio Verne|Vicens Vives|Elige 1 de 2
+8° Básico|Lenguaje|La vuelta al mundo en 80 días|Julio Verne|Vicens Vives|Elige 1 de 2
+8° Básico|Lenguaje|MAUS|Art Spiegelman|Reservoir Books|
+8° Básico|Lenguaje|Poemas y antipoemas|Nicanor Parra|Diego Portales|
+8° Básico|Inglés|Oliver Twist||Helbling|1er semestre
+8° Básico|Inglés|The Kingdom of the Snow Leopard||Helbling|2° semestre
+I Medio|Lenguaje|Almas de rojo|Francisca Solar|Planeta|
+I Medio|Lenguaje|Persépolis|Marjane Satrapi|Norma|
+I Medio|Lenguaje|Las aventuras de Ulises|Rosemary Sutcliff|Vicens Vives|
+I Medio|Inglés|The Picture of Dorian Gray||Helbling|1er semestre
+I Medio|Inglés|The Scarlet Letter||Oxford|2° semestre
+II Medio|Lenguaje|El perfume|Patrick Süskind|Editorial a elección|
+II Medio|Lenguaje|Casa de muñecas|Henrik Ibsen|Editorial a elección|
+II Medio|Lenguaje|La increíble y triste historia de la cándida Eréndira y de su abuela desalmada|Gabriel García Márquez|Debolsillo|
+II Medio|Club policial|Crónica de una muerte anunciada|Gabriel García Márquez||Título sugerido
+II Medio|Club policial|El túnel|Ernesto Sábato||Título sugerido
+II Medio|Club policial|El lector|Bernhard Schlink||Título sugerido
+II Medio|Club policial|La pista de hielo|Roberto Bolaño||Título sugerido
+II Medio|Club policial|Come tierra|Dolores Reyes||Título sugerido
+II Medio|Club policial|Rural|Jesús Diamantino||Título sugerido
+II Medio|Club gótico|Las voladoras|Mónica Ojeda||Título sugerido
+II Medio|Club gótico|Las cosas que perdimos en el fuego|Mariana Enríquez||Título sugerido
+II Medio|Club gótico|El buen mal|Samanta Schweblin||Título sugerido
+II Medio|Club gótico|Tierra fresca de su tumba|Giovanna Rivero||Título sugerido
+II Medio|Club gótico|Sacrificios humanos|Fernanda Ampuero||Título sugerido
+II Medio|Club gótico|Nuestro mundo muerto|Liliana Colanzi||Título sugerido
+II Medio|Inglés|The Time Machine||Vicens Vives|1er semestre
+II Medio|Inglés|Dr. Jekyll and Mr. Hyde||Oxford|2° semestre
+III Medio|Lenguaje|Las ciudades invisibles|Italo Calvino|Siruela|
+III Medio|Lenguaje|El extranjero|Albert Camus|Editorial a elección|
+III Medio|Lenguaje|Space Invaders|Nona Fernández|Alquimia|
+III Medio|Inglés|To the Lighthouse||Helbling|1er semestre
+III Medio|Inglés|Pride and Prejudice||Vicens Vives|2° semestre
+IV Medio|Lenguaje|La comedia del arte|Adolfo Couve|Editorial a elección|
+IV Medio|Inglés|The Picture of Dorian Gray||Vicens Vives|1er semestre
+IV Medio|Inglés|Do Androids Dream of Electric Sheep?||Oxford|2° semestre`;
+const LEVELS = ['1° Básico','2° Básico','3° Básico','4° Básico','5° Básico','6° Básico','7° Básico','8° Básico','I Medio','II Medio','III Medio','IV Medio'];
+const SUBJ = {'Lenguaje':'Lenguaje','Inglés':'Inglés','Club policial':'Club de lectura policial','Club gótico':'Club de lectura gótica'};
+const BOOKS = RAW.trim().split('\n').map(l => { const [nivel,asig,titulo,autor,editorial,nota] = l.split('|'); return {nivel,asig,titulo,autor,editorial,nota}; });
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key = (n,t) => n + '|' + String(t).trim().toLowerCase();
+const clp = n => '$' + Number(n || 0).toLocaleString('es-CL');
+const ERR = {cel:'Revisa el celular: 9 dígitos, empezando con 9.',nombre:'Escribe tu nombre.',item:'Falta algún dato del libro.',precio:'El precio debe estar entre $0 y $200.000.',busy:'Hay mucha gente usando la página, intenta de nuevo en un momento.',server:'No se pudo guardar, intenta de nuevo.',net:'No hay conexión con la lista, intenta de nuevo en un momento.',foto:'La foto es muy pesada o no es una imagen, prueba con otra.',missing:'Ese libro ya no está en la lista.'};
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+
+function normCel(v){ let d = String(v||'').replace(/\D/g,''); if (d.length === 9 && d[0] === '9') d = '56' + d; return /^569\d{8}$/.test(d) ? d : ''; }
+const showCel = c => '+56 9 ' + c.slice(3,7) + ' ' + c.slice(7);
+
+let offers = [], loaded = false, loadErr = false;
+async function api(body){
+  try {
+    const r = body ? await fetch(API, {method:'POST', body: JSON.stringify(body)}) : await fetch(API);
+    return await r.json();
+  } catch(e) { return {ok:false, error:'net'}; }
+}
+async function loadOffers(){
+  const r = await api();
+  loaded = true; loadErr = !r.ok;
+  if (r.ok) offers = Array.isArray(r.items) ? r.items : [];
+  renderCat(); renderOffers();
+}
+
+/* shelf of spines */
+{ const s = $('shelf'), cols = ['#ffe24a','#ff7a5c','#ffffff','#8fd3ff','#b7f0a8','#ffb3d1','#c9b8ff'];
+  const draw = () => { const W = s.clientWidth; let x = 0, i = 0, h = ''; while (x < W) { const w = 12 + (i*7)%14, ht = 22 + (i*13)%22; h += `<rect x="${x}" y="${46-ht}" width="${w}" height="${ht}" rx="2" fill="${cols[i%cols.length]}" opacity="${i%5===0?.55:.9}"/>`; x += w + 3; i++; } s.innerHTML = h + '<rect x="0" y="44" width="100%" height="2" fill="#ffffff" opacity=".6"/>'; };
+  const shelfObs = new ResizeObserver(draw); shelfObs.observe(s); }
+
+/* catalog */
+function stats(){ const m = {}; for (const o of offers) { const k = key(o.nivel,o.titulo); (m[k] ||= []).push(o); } return m; }
+function renderCat(){
+  const q = $('q').value.trim().toLowerCase(), st = stats();
+  let html = '', shown = 0;
+  for (const lv of LEVELS) {
+    const list = BOOKS.filter(b => b.nivel === lv && (!q || (b.titulo + ' ' + (b.autor||'')).toLowerCase().includes(q)));
+    if (!list.length) continue;
+    const onSale = offers.filter(o => o.nivel === lv).length;
+    html += `<div class="lvl"><h3>${esc(lv)}<small>${list.length} ${list.length===1?'título':'títulos'}${onSale?` · ${onSale} a la venta`:''}</small></h3>`;
+    let last = '';
+    for (const b of list) {
+      if (b.asig !== last) { if (b.asig !== 'Lenguaje' || last) html += `<div class="m" style="padding-top:10px;font-weight:700">${esc(SUBJ[b.asig]||b.asig)}</div>`; last = b.asig; }
+      const o = st[key(b.nivel,b.titulo)] || [], min = o.length ? Math.min(...o.map(x => x.precio)) : 0;
+      html += `<div class="row"><div><span class="t">${esc(b.titulo)}</span>${b.nota?`<span class="note">${esc(b.nota)}</span>`:''}${b.autor?`<div class="m">${esc(b.autor)}</div>`:''}${b.editorial?`<div class="ed">Edición: <b>${esc(b.editorial)}</b></div>`:''}</div><div class="sale">${o.length?`<a href="#comprar" data-lv="${esc(lv)}"><span class="tag">${o.length} a la venta</span></a><div class="m">desde ${clp(min)}</div>`:(loaded?'<span class="none">sin ofertas</span>':'')}</div></div>`;
+      shown++;
+    }
+    html += '</div>';
+  }
+  $('cat').innerHTML = html || '<p class="state">Ningún libro coincide con la búsqueda.</p>';
+  $('qstat').textContent = !loaded ? 'Cargando ofertas…' : loadErr ? 'No se pudieron cargar las ofertas.' : `${offers.length} ${offers.length===1?'libro':'libros'} a la venta`;
+}
+$('q').addEventListener('input', renderCat);
+$('cat').addEventListener('click', e => { const a = e.target.closest('[data-lv]'); if (a) { picked = new Set([a.dataset.lv]); store.set('lvs', [...picked]); } });
+
+/* comprar */
+let picked = new Set(store.get('lvs') || []);
+function renderChips(){ $('lvchips').innerHTML = LEVELS.map(l => `<button class="chip" type="button" aria-pressed="${picked.has(l)}" data-l="${esc(l)}">${esc(l)}</button>`).join(''); }
+$('lvchips').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const l = b.dataset.l; picked.has(l) ? picked.delete(l) : picked.add(l); store.set('lvs', [...picked]); renderChips(); renderOffers(); });
+const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg>';
+const normEd = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const bookOf = o => BOOKS.find(b => key(b.nivel,b.titulo) === key(o.nivel,o.titulo));
+const fotoOk = id => /^[\w-]{10,80}$/.test(String(id||''));
+function thumb(o){
+  if (o.foto && String(o.foto).startsWith('data:image/')) return `<img class="thumb" src="${esc(o.foto)}" alt="">`;
+  if (!fotoOk(o.foto)) return '<div class="thumb ph">sin foto</div>';
+  const id = encodeURIComponent(o.foto);
+  return `<a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener"><img class="thumb" loading="lazy" src="https://drive.google.com/thumbnail?id=${id}&sz=w400" alt="Foto de ${esc(o.titulo)}"></a>`;
+}
+function shrink(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .8)); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+    im.src = u;
+  });
+}
+function edLine(o){
+  const b = bookOf(o), req = b && b.editorial;
+  if (!o.editorial) return req ? `<div class="ed">Edición que pide el colegio: <b>${esc(req)}</b> (el vendedor no la indicó)</div>` : '';
+  if (!req) return `<div class="ed">Editorial del ejemplar: <b>${esc(o.editorial)}</b> (libro fuera de la lista, revisa con el colegio)</div>`;
+  if (/a elecci/i.test(req) || normEd(req) === normEd(o.editorial)) return `<div class="ed good">✓ Edición correcta: <b>${esc(o.editorial)}</b></div>`;
+  return `<div class="ed bad">Otra edición: ${esc(o.editorial)}. El colegio pide ${esc(req)}</div>`;
+}
+function renderOffers(){
+  const box = $('offers');
+  if (!picked.size) { box.innerHTML = '<p class="state">Elige un curso para ver los libros a la venta.</p>'; return; }
+  if (!loaded) { box.innerHTML = '<p class="state">Cargando ofertas…</p>'; return; }
+  if (loadErr) { box.innerHTML = `<p class="state">${ERR.net}</p>`; return; }
+  let html = '';
+  for (const lv of LEVELS.filter(l => picked.has(l))) {
+    const list = offers.filter(o => o.nivel === lv).sort((a,b) => a.titulo.localeCompare(b.titulo,'es') || a.precio - b.precio);
+    html += `<div class="lvl"><h3>${esc(lv)}<small>${list.length} ${list.length===1?'libro':'libros'}</small></h3>`;
+    if (!list.length) html += '<p class="state">Nadie ha publicado libros de este curso todavía.</p>';
+    for (const o of list) {
+      const cel = normCel(o.cel);
+      const msg = `Hola ${o.nombre}, vi tu libro "${o.titulo}" (${o.nivel}) en la página de libros usados 2027. ¿Todavía lo tienes?`;
+      html += `<div class="offer">${thumb(o)}<div><span class="t">${esc(o.titulo)}</span> <span class="tag">${clp(o.precio)}</span>${edLine(o)}<div class="m">${esc(o.estado)}${o.nota?' · '+esc(o.nota):''}</div><div class="m">Vende ${esc(o.nombre)}${cel?' · '+showCel(cel):''}</div></div>${cel?`<a class="wa" href="https://wa.me/${cel}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA}Escribir</a>`:''}</div>`;
+    }
+    html += '</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* vender */
+let seller = store.get('seller');
+function toStep(n){ $('s1').hidden = n !== 1; $('s2').hidden = n !== 2; if (n === 2) { $('okPub').hidden = true; loadPublished(); } }
+function fillLevels(){ $('lv').innerHTML = LEVELS.map(l => `<option>${esc(l)}</option>`).join(''); fillBooks(); }
+function fillBooks(){ const lv = $('lv').value; $('bk').innerHTML = BOOKS.filter(b => b.nivel === lv).map(b => `<option>${esc(b.titulo)}</option>`).join('') + '<option value="__otro">Otro libro de este curso</option>'; edReset(); }
+function reqEd(){ const b = BOOKS.find(x => x.nivel === $('lv').value && x.titulo === $('bk').value); return b ? (b.editorial || '') : ''; }
+function edReset(){
+  const otro = $('bk').value === '__otro', req = reqEd(), free = !req || /a elecci/i.test(req);
+  $('otroL').hidden = !otro; $('edreq').textContent = req || 'no indicada';
+  document.querySelectorAll('#edq input').forEach(i => i.checked = false); $('edtx').value = '';
+  $('edbox').firstElementChild.hidden = otro; $('edq').hidden = otro || free; $('edL').hidden = !(otro || free);
+}
+$('lv').addEventListener('change', fillBooks);
+$('bk').addEventListener('change', edReset);
+$('edq').addEventListener('change', () => { $('edL').hidden = (document.querySelector('#edq input:checked') || {}).value !== 'no'; });
+$('f1').addEventListener('submit', e => {
+  e.preventDefault();
+  const nombre = $('nom').value.trim(), c1 = normCel($('cel1').value), c2 = normCel($('cel2').value);
+  $('e1').textContent = nombre.length < 2 ? ERR.nombre : !c1 ? ERR.cel : c1 !== c2 ? 'Los dos números no coinciden.' : '';
+  if ($('e1').textContent) return;
+  seller = {nombre, cel:c1}; store.set('seller', seller); showSeller(); toStep(2);
+});
+function showSeller(){ $('whoTxt').textContent = `${seller.nombre} · ${showCel(seller.cel)}`; }
+$('chg').addEventListener('click', () => { $('nom').value = seller.nombre; $('cel1').value = $('cel2').value = ''; toStep(1); });
+let pendingFoto = '';
+$('ft').addEventListener('change', async () => {
+  const f = $('ft').files[0]; pendingFoto = ''; $('ftp').hidden = true; if (!f) return;
+  try { pendingFoto = await shrink(f); $('ftp').src = pendingFoto; $('ftp').hidden = false; $('e2').textContent = ''; }
+  catch (err) { $('e2').textContent = 'No se pudo leer esa foto, prueba con otra.'; $('ft').value = ''; }
+});
+$('f2').addEventListener('submit', async e => {
+  e.preventDefault();
+  const otro = $('bk').value === '__otro', titulo = (otro ? $('otro').value : $('bk').value).trim();
+  const estado = (document.querySelector('#est input:checked') || {}).value, precio = Number($('pr').value);
+  const edAns = (document.querySelector('#edq input:checked') || {}).value, edAsk = !$('edq').hidden;
+  const editorial = (edAsk && edAns === 'si') ? reqEd() : $('edtx').value.trim();
+  $('e2').textContent = !titulo ? 'Escribe el título del libro.' : (edAsk && !edAns) ? 'Indica si tu ejemplar es de la editorial que pide el colegio.' : !editorial ? 'Escribe la editorial de tu ejemplar.' : !estado ? 'Elige el estado del libro.' : ($('pr').value === '' || !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
+  if ($('e2').textContent) return;
+  const item = {nivel:$('lv').value, titulo, editorial, estado, precio:Math.round(precio), nota:$('nt').value.trim(), foto:pendingFoto};
+  $('pub').disabled = true; $('pub').textContent = 'Publicando…'; $('okPub').hidden = true;
+  const r = await api({action:'add', nombre:seller.nombre, cel:seller.cel, items:[item]});
+  $('pub').disabled = false; $('pub').textContent = 'Publicar este libro';
+  if (!r.ok) { $('e2').textContent = ERR[r.error] || ERR.server; return; }
+  pendingFoto = ''; $('ft').value = ''; $('ftp').hidden = true;
+  $('pr').value = ''; $('nt').value = ''; $('otro').value = ''; document.querySelectorAll('#est input').forEach(i => i.checked = false); edReset();
+  $('okPub').textContent = `Listo, "${titulo}" ya está a la venta. Te escribirán al ${showCel(seller.cel)}. Puedes publicar otro.`; $('okPub').hidden = false;
+  loadPublished(); loadOffers();
+});
+async function loadPublished(){
+  if (!seller || !seller.cel) return;
+  const r = await api({action:'mine', cel:seller.cel});
+  if (!r.ok) { $('cart').innerHTML = `<p class="none">${esc(ERR[r.error] || ERR.net)}</p>`; return; }
+  const items = r.items || [];
+  $('cart').innerHTML = items.length ? items.map(c => `<div class="ci">${thumb(c)}<div><span class="t">${esc(c.titulo)}</span>${edLine(c)}<div class="m">${esc(c.nivel)} · ${esc(c.estado)}${c.nota?' · '+esc(c.nota):''}</div></div><span class="tag">${clp(c.precio)}</span></div>`).join('') : '<p class="none">Aún no has publicado libros con este celular.</p>';
+}
+
+/* editar o marcar vendido */
+let mineCel = '';
+async function loadMine(note){
+  const r = await api({action:'mine', cel:mineCel});
+  if (!r.ok) { $('mine').innerHTML = ''; $('e4').textContent = ERR[r.error] || ERR.server; return; }
+  renderMine(r.items || []);
+  if (note) $('mine').insertAdjacentHTML('afterbegin', `<div class="ok" style="margin-bottom:14px">${esc(note)}</div>`);
+}
+$('f4').addEventListener('submit', async e => {
+  e.preventDefault();
+  const c = normCel($('cel4').value); $('e4').textContent = c ? '' : ERR.cel; if (!c) return;
+  mineCel = c; $('mine').innerHTML = '<p class="state">Buscando…</p>';
+  loadMine();
+});
+function renderMine(items){
+  if (!items.length) { $('mine').innerHTML = '<p class="state">No hay libros a la venta con ese celular.</p>'; return; }
+  const opt = v => ['Como nuevo','Bueno','Gastado'].map(x => `<option${x===v?' selected':''}>${x}</option>`).join('');
+  $('mine').innerHTML = items.map(o => `<form class="card" data-id="${esc(o.id)}" novalidate>
+   <div class="cardtop">${thumb(o)}<div><span class="t">${esc(o.titulo)}</span><div class="m">${esc(o.nivel)}</div>${edLine(o)}</div></div>
+   <div class="two"><label>Estado<select name="estado">${opt(o.estado)}</select></label><label>Precio en pesos<input name="precio" type="number" inputmode="numeric" min="0" max="200000" step="500" value="${esc(o.precio)}"></label></div>
+   <label>Editorial de tu ejemplar<input name="editorial" maxlength="80" value="${esc(o.editorial)}"></label>
+   <label>Nota<input name="nota" maxlength="120" value="${esc(o.nota)}"></label>
+   <label>${o.foto?'Cambiar foto':'Agregar foto'}<input name="foto" type="file" accept="image/*"></label>
+   ${o.foto?'<label class="inl"><input type="checkbox" name="borrar"> Quitar la foto</label>':''}
+   <p class="err" role="alert"></p>
+   <div class="acts"><button class="btn">Guardar cambios</button><button class="btn alt" type="button" data-sold>Ya lo vendí</button></div>
+  </form>`).join('');
+}
+$('mine').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('.btn');
+  const precio = Number(f.precio.value), editorial = f.editorial.value.trim();
+  err.textContent = !editorial ? 'Escribe la editorial de tu ejemplar.' : (f.precio.value === '' || !(precio >= 0 && precio <= 200000)) ? ERR.precio : '';
+  if (err.textContent) return;
+  let foto = '';
+  if (f.foto.files[0]) { try { foto = await shrink(f.foto.files[0]); } catch (x) { err.textContent = 'No se pudo leer esa foto, prueba con otra.'; return; } }
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const r = await api({action:'edit', cel:mineCel, id:f.dataset.id, estado:f.estado.value, precio:Math.round(precio), editorial, nota:f.nota.value.trim(), foto, fotoBorrar: !!(f.borrar && f.borrar.checked)});
+  if (!r.ok) { err.textContent = ERR[r.error] || ERR.server; btn.disabled = false; btn.textContent = 'Guardar cambios'; return; }
+  loadMine('Listo, guardamos los cambios.'); loadOffers();
+});
+$('mine').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sold]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toca de nuevo para confirmar'; return; }
+  const f = b.closest('form'); b.disabled = true;
+  const r = await api({action:'sold', cel:mineCel, ids:[f.dataset.id]});
+  if (!r.ok) { f.querySelector('.err').textContent = ERR[r.error] || ERR.server; b.disabled = false; return; }
+  loadMine('Listo, el libro salió de la lista.'); loadOffers();
+});
+
+/* routing */
+function route(){
+  const v = ['vender','comprar','vendidos'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== 'v-' + v;
+  for (const a of document.querySelectorAll('.big')) a.classList.toggle('on', a.dataset.v === v);
+  if (v === 'comprar') { renderChips(); renderOffers(); }
+  if (v !== 'inicio') window.scrollTo({top: document.querySelector('header').offsetHeight - 10});
+}
+window.addEventListener('hashchange', route);
+
+fillLevels();
+if (seller && seller.cel) { showSeller(); toStep(2); } else toStep(1);
+renderCat(); route(); loadOffers();
+}
+</script>
+</body>
+</html>
