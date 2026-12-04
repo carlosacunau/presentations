@@ -27,7 +27,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 a{color:var(--blue2)}
-.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 header{background:var(--head);color:var(--ink);padding-top:clamp(24px,4vw,44px);position:relative}
 header a{color:var(--blue2)}.top span{color:var(--mute)}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -54,10 +54,11 @@ input:focus,select:focus,textarea:focus,.chip:focus-visible,button:focus-visible
 .lvl h3 small{font:400 14px Inter,system-ui;color:var(--mute)}
 .jump{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:0 0 4px;background:var(--bg);scrollbar-width:thin}
 .jump .chip{flex:none;padding:6px 12px;min-height:40px}
-@media(min-width:900px){.jump{position:sticky;top:0;z-index:2}}
+@media(min-width:900px){.jump{position:sticky;top:0;z-index:2;flex-wrap:wrap;overflow:visible}}
 .lvl{scroll-margin-top:64px}
 .bk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(max-width:700px){.bk{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+@media(min-width:1100px){.bk{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sub{grid-column:1/-1;font-weight:700;color:var(--mute);font-size:14px;padding-top:6px}
 .tile{border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.3;text-decoration:none;color:inherit}
 .tile .t{font-size:15px;line-height:1.2;margin-bottom:2px}
@@ -136,8 +137,8 @@ dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialo
    <a class="big" href="#comprar" data-v="comprar"><b>Quiero comprar</b><span>Elige el curso y escribe al vendedor</span></a>
    <a class="big" href="#vendidos" data-v="vendidos"><b>Editar o marcar vendido</b><span>Cambia precio, estado o foto, o saca lo que vendiste</span></a>
   </nav>
+  <svg class="shelf" id="shelf" aria-hidden="true"></svg>
  </div>
- <svg class="shelf" id="shelf" aria-hidden="true"></svg>
 </header>
 
 <main class="wrap">
@@ -346,7 +347,7 @@ async function loadOffers(){
 
 /* shelf of spines */
 { const s = $('shelf'), cols = ['#c4b5fd','#8b5cf6','#f2b27d','#4c2d91','#91d49f','#a78bfa','#e7851b','#47bc69'];
-  const draw = () => { const W = s.clientWidth; let x = 0, i = 0, h = ''; while (x < W) { const w = 12 + (i*7)%14, ht = 22 + (i*13)%22; h += `<rect x="${x}" y="${46-ht}" width="${w}" height="${ht}" rx="2" fill="${cols[i%cols.length]}" opacity="${i%5===0?.55:.9}"/>`; x += w + 3; i++; } s.innerHTML = h + '<rect x="0" y="44" width="100%" height="2" fill="#4c2d91" opacity=".35"/>'; };
+  const draw = () => { const W = s.clientWidth; let x = 0, i = 0, h = ''; while (x + 8 <= W) { const w = Math.min(12 + (i*7)%14, W - x), ht = 22 + (i*13)%22; h += `<rect x="${x}" y="${46-ht}" width="${w}" height="${ht}" rx="2" fill="${cols[i%cols.length]}" opacity="${i%5===0?.55:.9}"/>`; x += w + 3; i++; } s.innerHTML = h + '<rect x="0" y="44" width="100%" height="2" fill="#4c2d91" opacity=".35"/>'; };
   const shelfObs = new ResizeObserver(draw); shelfObs.observe(s); }
 
 /* catalog */
