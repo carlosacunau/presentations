@@ -32,6 +32,7 @@ header{background:var(--head);color:var(--ink);padding-top:clamp(24px,4vw,44px);
 header a{color:var(--blue2)}.top span{color:var(--mute)}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .home{font-family:"Space Grotesk";font-weight:700;font-size:clamp(32px,6vw,50px);text-decoration:none;letter-spacing:-.01em}
+.stat{display:inline-block;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;margin:0 0 18px;font-size:15px}.stat b{color:var(--blue2);font-family:"Space Grotesk",system-ui}
 .intro{max-width:52ch;margin:10px 0 22px}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:22px}
 .big{display:flex;flex-direction:column;gap:4px;background:var(--bg);color:var(--ink);border-radius:14px;padding:16px 18px;text-decoration:none;min-height:96px;border:2px solid var(--line)}
@@ -132,6 +133,7 @@ dialog [hidden]{display:none}dialog::backdrop{background:rgb(10 14 30/.55)}dialo
  <div class="wrap">
   <div class="top"><a class="home" href="#inicio">Libros usados 2027</a><span>Scuola Italiana · lecturas complementarias</span></div>
   <p class="intro">Vende los libros que ya no usas y encuentra los del próximo año entre apoderados. Te contactas directo por WhatsApp.</p>
+  <p class="stat" id="stat" hidden></p>
   <nav class="btns" aria-label="Acciones">
    <a class="big" href="#vender" data-v="vender"><b>Quiero vender</b><span>Publica tus libros con su estado y precio</span></a>
    <a class="big" href="#comprar" data-v="comprar"><b>Quiero comprar</b><span>Elige el curso y escribe al vendedor</span></a>
@@ -342,7 +344,12 @@ async function loadOffers(){
   const r = await api();
   loaded = true; loadErr = !r.ok;
   if (r.ok) offers = Array.isArray(r.items) ? r.items : [];
-  renderCat(); renderOffers();
+  renderCat(); renderOffers(); renderStat();
+}
+function renderStat(){
+  const n = offers.length, lv = new Set(offers.map(o => o.nivel)).size;
+  $('stat').hidden = !loaded || loadErr;
+  $('stat').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'libro publicado' : 'libros publicados'} en <b>${lv}</b> ${lv === 1 ? 'nivel' : 'niveles'}` : 'Aún no hay libros publicados';
 }
 
 /* shelf of spines */
