@@ -1,0 +1,357 @@
+<!doctype html>
+<!-- lifecycle: keep -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Formulario de procesos · Equipo comercial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--violet:#8B5CF6;--indigo:#4C2D91;--void:#0A0A14;--ink:#E8E4F0;--muted:#ABA4BA;--line:#322E42;--edge:#6F6886;--panel:#13131F;--soft:#1C1830;--red:#FF8A8A;--ok:#7FDDA5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--ink);font:17px/1.5 "Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+.bar{position:fixed;inset:0 0 auto 0;height:4px;background:var(--line);z-index:2}
+.bar i{display:block;height:100%;width:0;background:var(--violet);transition:width .25s}
+main{max-width:720px;margin:0 auto;padding:36px 18px 60px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;font-weight:500;letter-spacing:.1em;font-size:18px}
+.brand svg{height:30px;width:auto}
+.preview{border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:4px;padding:10px 14px;font-size:15px;color:var(--muted);margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:30px 28px}
+.card+.card{margin-top:22px}
+.count{color:#B79BFA;font-size:14px;font-weight:500;margin-bottom:8px}
+h1{font-size:30px;line-height:1.2;font-weight:600;margin-bottom:12px}
+h2{font-size:24px;line-height:1.28;font-weight:600;margin-bottom:8px}
+h1:focus,h2:focus{outline:none}
+.sub{color:var(--muted);margin-bottom:18px}
+.card p+p{margin-top:10px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;color:inherit;border:1px solid var(--edge);border-radius:4px;padding:12px;background:var(--void)}
+textarea{min-height:120px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.opt input:focus-visible+span,.pill input:focus-visible+span{outline:3px solid #B79BFA;outline-offset:2px}
+.prompts{background:var(--soft);border-radius:4px;padding:16px 18px;margin:16px 0 20px}
+.prompts b{display:block;margin-bottom:6px;font-weight:600}
+.prompts ul{padding-left:20px}.prompts li{margin:5px 0}.prompts li::marker{color:var(--violet)}
+.rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;font:inherit;font-weight:700;font-size:18px;color:var(--void);background:var(--violet);border:0;border-radius:4px;cursor:pointer}
+.rec.on{background:var(--red)}
+.rec .dot{width:13px;height:13px;border-radius:50%;background:var(--void)}
+.rec.on .dot{border-radius:2px}
+.hint{font-size:15px;color:var(--muted);margin-top:8px}
+.or{text-align:center;color:var(--muted);margin:16px 0 10px}
+.clip{border:1px solid var(--line);border-radius:4px;padding:12px;margin-top:12px}
+.clip audio{width:100%;margin-top:8px}
+.clip .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.link{background:none;border:0;font:inherit;font-size:15px;color:var(--ink);text-decoration:underline;cursor:pointer;padding:8px 4px}
+.st-ok{color:var(--ok)}.st-bad{color:var(--red)}
+.opt{display:block;margin-top:9px;cursor:pointer}
+.opt input,.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:block;border:1px solid var(--edge);border-radius:4px;padding:12px 14px}
+.opt input:checked+span,.pill input:checked+span{background:var(--indigo);border-color:var(--violet);color:#fff}
+.opt input:disabled+span{opacity:.45;cursor:not-allowed}
+fieldset{border:0;border-top:1px solid var(--line);padding:16px 0 14px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{font-weight:600;float:left;width:100%;margin-bottom:8px}
+.pills{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+.pill{cursor:pointer}
+.pill span{display:block;border:1px solid var(--edge);border-radius:4px;padding:8px 12px;font-size:15px}
+.err{color:var(--red);font-weight:600;margin-top:16px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.btn{font:inherit;font-weight:700;min-height:50px;padding:0 24px;border-radius:4px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--violet);border-color:var(--violet);color:var(--void);margin-left:auto}
+.btn:disabled{opacity:.55;cursor:default}
+.review main{max-width:none;padding:24px 28px 60px}
+.review .brand{margin-bottom:16px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:15px;margin-bottom:18px}
+.tools .btn{min-height:38px;padding:0 14px}
+.tools .btn[aria-pressed=true]{background:var(--indigo);border-color:var(--violet);color:#fff}
+.board{display:grid;align-items:stretch;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:16px}
+.board .card{margin:0;padding:20px 18px;font-size:15px}
+.board h1,.board h2{font-size:20px}
+.board .sub{margin-bottom:12px}
+.board .prompts{padding:12px 14px;margin:12px 0}
+.board .rec{min-height:42px;font-size:15px}
+.board textarea{min-height:44px;height:44px;resize:none}
+.board .hint{font-size:13px}.board .or{margin:10px 0 6px}
+.board .opt{margin-top:6px}.board .opt span{padding:7px 11px;font-size:14px}
+.board .pills{margin-bottom:14px;gap:6px}.board .pill span{font-size:13px;padding:5px 9px}
+.board ol{padding-left:22px}.board ol li{padding:5px 0}
+.board .cap{color:var(--muted);font-size:13px;margin-bottom:6px}
+@media(max-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{display:none}}
+@media(max-width:600px){.board{grid-template-columns:1fr}}
+@media(max-width:480px){.card{padding:24px 18px}h1{font-size:26px}h2{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<main>
+  <div class="brand"><svg viewBox="0 0 530 530" aria-hidden="true"><g fill="#8B5CF6"><rect width="360" height="125" rx="6"/><rect width="125" height="530" rx="6"/><rect x="120" y="210" width="215" height="120" rx="6"/></g><g fill="#4C2D91"><rect x="405" width="125" height="125" rx="6"/><rect x="405" y="175" width="125" height="355" rx="6"/><rect x="170" y="375" width="165" height="155" rx="6"/></g></svg>fiba labs</div>
+  <p class="preview" id="preview" hidden>Vista previa: puedes grabar y probar todo, pero tus respuestas no se envían ni se guardan.</p>
+  <div id="app"></div>
+</main>
+<script>
+'use strict';
+// Paste the Apps Script /exec URL here. Empty = preview mode (nothing leaves the browser).
+const ENDPOINT = '';
+const MAX_REC_SEC = 600;
+
+const FREQ = ['Cada día','Cada semana','Cada mes','Casi nunca, pero debería','Nunca, no me toca'];
+const T_VENTAS = ['Preparar cotizaciones o propuestas','Buscar información antes de una reunión','Escribir correos a clientes','Agendar reuniones','Hacer seguimiento a propuestas enviadas','Revisar el estado de los leads'];
+const T_CONTROL = ['Confirmar eventos','Hacer notas de venta','Validar códigos emitidos','Cruzar cotizaciones con notas de venta y facturas','Revisar comisiones','Armar reportes'];
+
+const ALL = [
+ {id:'persona',type:'contact',title:'Información de contacto'},
+ {id:'linea',type:'multi',other:true,title:'¿En qué trabajas?',sub:'Marca todas las que apliquen.',
+  options:['Ventas corporativas','Eventos','Publicidad en cines','Alianzas y auspicios','Colegios','Administración y facturación','Coordinación del equipo']},
+ {id:'semana',type:'open',title:'Cuéntame cómo es una semana normal de trabajo.',
+  prompts:['Qué es lo primero que haces en el día','Qué tareas se repiten todos los días o todas las semanas','Con quién trabajas y qué te piden','Qué programas, planillas o correos usas','En qué se te va más tiempo del que quisieras']},
+ {id:'dolor',type:'open',title:'¿Qué es lo que más te pesa de tu trabajo hoy?',
+  prompts:['Cuál es la tarea que más te cansa o te frustra','Cómo fue la última vez que la hiciste, paso a paso','Qué se atrasa, se pierde o sale mal','Qué tienes que esperar de otras personas para avanzar']},
+ {id:'deberia',type:'open',title:'¿Qué sientes que deberías estar haciendo y hoy no haces?',
+  prompts:['Qué es lo que siempre queda para después','Qué te lo impide: tiempo, información, herramientas u otra cosa','Qué mejoraría si lo hicieras','En qué usarías dos horas libres a la semana']},
+ {id:'frec_clientes',type:'matrix',title:'¿Con qué frecuencia haces estas tareas de ventas?',sub:'Elige una opción para cada tarea.',rows:T_VENTAS},
+ {id:'frec_control',type:'matrix',title:'¿Con qué frecuencia haces estas tareas de eventos, facturación y reportes?',sub:'Elige una opción para cada tarea.',rows:T_CONTROL},
+ {id:'top3',type:'multi',other:true,max:3,title:'¿Qué te quita más tiempo?',sub:'Elige hasta tres.',options:[...T_VENTAS,...T_CONTROL]},
+ {id:'horas',type:'single',title:'¿Cuánto tiempo a la semana te toman las tareas que acabas de marcar?',sub:'Un aproximado está bien.',
+  options:['Menos de 2 horas','Entre 2 y 5 horas','Entre 5 y 10 horas','Más de 10 horas','No lo sé']},
+ {id:'tipo_manual',type:'multi',other:true,none:'Ninguna de estas',title:'¿Cuáles de estas cosas te pasan seguido?',sub:'Marca todas las que apliquen.',
+  options:['Copio datos de un lugar a otro','Armo el mismo reporte o documento una y otra vez','Busco información en correos, carpetas o chats','Reviso o corrijo datos que vienen con errores','Respondo las mismas preguntas muchas veces','Recibo solicitudes y las reparto a otras personas','Hago seguimiento a mano para que nada se pierda','Espero aprobaciones o respuestas para poder avanzar','Ninguna de estas']}
+];
+// ?solo=abiertas shows only contact + the open questions (for someone who already did the tap ones).
+// Review board: every screen as a read-only card. Regenerate revision.html after any change here:
+//   sed -e '/^const REVIEW/s/false/true/' -e 's/lifecycle: keep/lifecycle: temp/' index.html > revision.html
+const REVIEW = true;
+const SOLO = new URLSearchParams(location.search).get('solo') === 'abiertas';
+const STEPS = SOLO ? ALL.filter(q => q.type==='contact' || q.type==='open') : ALL;
+const KEY = 'cinepolis-intake-v1' + (SOLO ? '-abiertas' : '');
+
+const $ = id => document.getElementById(id);
+const el = (tag, attrs={}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v);
+  }
+  n.append(...kids.filter(x => x != null)); return n;
+};
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() :
+  '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c/4).toString(16));
+
+let state = {id: uuid(), step: -1, answers: {}, clips: {}};
+if (!REVIEW) try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.id) state = s; } catch (e) {}
+// Clips that never reached the server have no audio after a reload, so they are dropped.
+for (const q in state.clips) state.clips[q] = state.clips[q].filter(c => c.status === 'ok' && ENDPOINT);
+const blobs = new Map();
+let rec = null, sending = false, done = false;
+
+const save = () => { if (!REVIEW) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const clipsOf = q => state.clips[q] || (state.clips[q] = []);
+const allClips = () => Object.values(state.clips).flat();
+const mmss = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+
+async function post(body) {
+  // text/plain avoids a CORS preflight, which Apps Script does not answer.
+  const r = await fetch(ENDPOINT, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (j.status !== 'ok') throw new Error(j.message || 'server error');
+  return j;
+}
+const toB64 = blob => new Promise((ok, no) => {
+  const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',')+1)); r.onerror = no; r.readAsDataURL(blob);
+});
+
+async function upload(q, clip) {
+  clip.status = 'up'; drawClips(q);
+  try {
+    const blob = blobs.get(clip.id);
+    if (ENDPOINT) {
+      const j = await post({action:'upload-audio', submission_id:state.id, question_id:q, clip_id:clip.id, mime:blob.type, data_base64:await toB64(blob)});
+      if (j.size !== blob.size) throw new Error('size mismatch');
+      clip.filename = j.filename;
+    }
+    clip.status = 'ok';
+  } catch (e) { console.error(e); clip.status = 'bad'; }
+  save(); drawClips(q);
+}
+
+function drawClips(q) {
+  const box = $('clips-' + q); if (!box) return;
+  const label = {up:['Guardando...',''], ok:[ENDPOINT?'Audio guardado':'Audio listo','st-ok'], bad:['No se pudo guardar. Revisa tu conexión.','st-bad']};
+  box.replaceChildren(...clipsOf(q).map(c => {
+    const [txt, cls] = label[c.status];
+    const row = el('div', {className:'row'}, el('span', {className:cls, textContent:`${txt} · ${mmss(c.sec)}`}),
+      el('span', {},
+        c.status==='bad' ? el('button', {type:'button', className:'link', textContent:'Reintentar', onclick:()=>upload(q,c)}) : null,
+        c.status!=='up' ? el('button', {type:'button', className:'link', textContent:'Borrar', onclick:()=>removeClip(q,c)}) : null));
+    const card = el('div', {className:'clip'}, row);
+    const blob = blobs.get(c.id);
+    if (blob) { blob.url = blob.url || URL.createObjectURL(blob); card.append(el('audio', {controls:true, src:blob.url})); }
+    return card;
+  }));
+}
+function removeClip(q, c) {
+  state.clips[q] = clipsOf(q).filter(x => x !== c); blobs.delete(c.id); save(); drawClips(q);
+  if (ENDPOINT && c.filename) post({action:'delete-audio', submission_id:state.id, filename:c.filename}).catch(console.error);
+}
+
+async function toggleRec(q, btn, msg) {
+  if (rec) { if (rec.recorder) rec.recorder.stop(); return; }
+  msg.textContent = '';
+  rec = {};
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch (e) { rec = null; msg.textContent = 'No pude usar el micrófono. Permite el acceso en tu navegador o escribe tu respuesta aquí abajo.'; return; }
+  const mime = ['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m));
+  const recorder = new MediaRecorder(stream, {...(mime && {mimeType:mime}), audioBitsPerSecond:32000});
+  const chunks = [], t0 = Date.now(), text = btn.querySelector('span:last-child');
+  const tick = setInterval(() => {
+    const s = (Date.now()-t0)/1000; text.textContent = 'Detener · ' + mmss(s);
+    if (s >= MAX_REC_SEC && recorder.state === 'recording') recorder.stop();
+  }, 250);
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    clearInterval(tick); stream.getTracks().forEach(t => t.stop()); rec = null;
+    btn.classList.remove('on'); text.textContent = 'Grabar otro audio';
+    const blob = new Blob(chunks, {type:(recorder.mimeType || 'audio/webm').split(';')[0]});
+    if (!blob.size) { msg.textContent = 'No se grabó nada. Prueba otra vez.'; return; }
+    const clip = {id:uuid(), sec:(Date.now()-t0)/1000, status:'up'};
+    blobs.set(clip.id, blob); clipsOf(q).push(clip); upload(q, clip);
+  };
+  rec = {recorder}; recorder.start(1000);
+  btn.classList.add('on'); text.textContent = 'Detener · 0:00';
+}
+
+const views = {
+  contact(q, a) {
+    const f = (k, label, type, ac) => [el('label', {className:'f', htmlFor:k, textContent:label}),
+      el('input', {id:k, type, value:a[k]||'', autocomplete:ac, oninput:e=>{a[k]=e.target.value; save();}})];
+    return [...f('nombre','Nombre y apellido','text','name'), ...f('correo','Correo de trabajo','email','email')];
+  },
+  open(q, a) {
+    const msg = el('p', {className:'hint st-bad', role:'status'});
+    const btn = el('button', {type:'button', className:'rec'}, el('span', {className:'dot'}), el('span', {textContent: clipsOf(q.id).length ? 'Grabar otro audio' : 'Grabar audio'}));
+    btn.onclick = () => toggleRec(q.id, btn, msg);
+    return [
+      el('div', {className:'prompts'}, el('b', {textContent:'Ideas para tu respuesta:'}), el('ul', {}, ...q.prompts.map(p => el('li', {textContent:p})))),
+      btn, el('p', {className:'hint', textContent:'Habla como si me lo contaras en persona. No menciones nombres de clientes.'}), msg,
+      el('div', {id:'clips-'+q.id}),
+      el('p', {className:'or', textContent:'o escribe tu respuesta'}),
+      el('textarea', {value:a.text||'', 'aria-label':q.title, oninput:e=>{a.text=e.target.value; save();}})];
+  },
+  single(q, a) { return q.options.map(o => el('label', {className:'opt'}, el('input', {type:'radio', name:q.id, checked:a.value===o, onchange:()=>{a.value=o; save();}}), el('span', {textContent:o}))); },
+  multi(q, a) {
+    a.values = a.values || [];
+    const opts = q.other ? [...q.options, 'Otra'] : q.options, inputs = [];
+    const other = el('input', {type:'text', value:a.other||'', placeholder:'¿Cuál?', 'aria-label':'¿Cuál?', hidden:!a.values.includes('Otra'), style:'margin-top:9px', oninput:e=>{a.other=e.target.value; save();}});
+    const sync = () => {
+      inputs.forEach(i => { i.checked = a.values.includes(i.value); i.disabled = !!q.max && !i.checked && a.values.length >= q.max; });
+      other.hidden = !a.values.includes('Otra'); save();
+    };
+    const nodes = opts.map(o => {
+      const i = el('input', {type:'checkbox', value:o, onchange:() => {
+        if (!i.checked) a.values = a.values.filter(v => v !== o);
+        else if (o === q.none) a.values = [o];
+        else a.values = [...a.values.filter(v => v !== q.none), o];
+        sync();
+      }});
+      inputs.push(i); return el('label', {className:'opt'}, i, el('span', {textContent:o}));
+    });
+    sync(); return [...nodes, other];
+  },
+  matrix(q, a) {
+    return q.rows.map((r, n) => el('fieldset', {}, el('legend', {textContent:r}), el('div', {className:'pills'},
+      ...FREQ.map(c => el('label', {className:'pill'}, el('input', {type:'radio', name:q.id+n, checked:a[r]===c, onchange:()=>{a[r]=c; save();}}), el('span', {textContent:c}))))));
+  }
+};
+function problem(q) {
+  const a = state.answers[q.id] || {};
+  if (q.type==='contact') { if (!(a.nombre||'').trim()) return 'Escribe tu nombre.'; if (!/^\S+@\S+\.\S+$/.test((a.correo||'').trim())) return 'Revisa tu correo.'; }
+  if (q.type==='open' && !(a.text||'').trim() && !clipsOf(q.id).length) return 'Graba un audio o escribe tu respuesta para seguir.';
+  if (q.type==='single' && !a.value) return 'Elige una opción.';
+  if (q.type==='multi') { if (!(a.values||[]).length) return 'Marca al menos una opción.'; if (a.values.includes('Otra') && !(a.other||'').trim()) return 'Escribe cuál es la otra.'; }
+  if (q.type==='matrix') { const m = q.rows.filter(r => !a[r]).length; if (m) return m === 1 ? 'Te falta una tarea.' : `Te faltan ${m} tareas.`; }
+  return '';
+}
+function flat() {
+  const out = {};
+  for (const q of STEPS) {
+    const a = state.answers[q.id] || {};
+    if (q.type==='contact') { out.nombre = a.nombre.trim(); out.correo = a.correo.trim(); }
+    if (q.type==='open') { out[q.id] = (a.text||'').trim(); out[q.id+'_audio'] = clipsOf(q.id).map(c => c.filename).filter(Boolean); }
+    if (q.type==='single') out[q.id] = a.value;
+    if (q.type==='multi') out[q.id] = a.values.map(v => v==='Otra' ? 'Otra: ' + a.other.trim() : v).join(' | ');
+    if (q.type==='matrix') q.rows.forEach(r => out[q.id+': '+r] = a[r]);
+  }
+  return out;
+}
+async function submit(btn, err) {
+  if (sending) return; sending = true; btn.disabled = true; btn.textContent = 'Enviando...'; err.textContent = '';
+  try {
+    for (const [q, list] of Object.entries(state.clips)) for (const c of list) if (c.status === 'bad') await upload(q, c);
+    for (let i = 0; i < 240 && allClips().some(c => c.status === 'up'); i++) await new Promise(r => setTimeout(r, 500));
+    if (allClips().some(c => c.status !== 'ok')) throw new Error('clips pending');
+    if (ENDPOINT) await post({action:'submit-form', submission_id:state.id, modo:SOLO?'abiertas':'completo', answers:flat()});
+    else console.log('PREVIEW', JSON.stringify(flat()));
+    done = true; localStorage.removeItem(KEY); render();
+  } catch (e) {
+    console.error(e); err.textContent = 'No se pudo enviar. Tus respuestas siguen aquí. Revisa tu conexión y vuelve a intentarlo.';
+    btn.disabled = false; btn.textContent = 'Enviar';
+  } finally { sending = false; }
+}
+const welcome = () => [
+  el('h1', {tabIndex:-1, textContent:'Formulario de procesos · Equipo comercial'}),
+  el('p', {textContent:'Quiero entender cómo trabajas hoy, qué te pesa y qué te gustaría poder hacer.'}),
+  el('p', {textContent: SOLO ? 'Son 3 preguntas. Puedes responderlas en audio o por escrito.' : 'Primero hay 3 preguntas para que me cuentes con tus palabras, en audio o por escrito. Las demás son de marcar.'}),
+  el('p', {className:'hint', textContent:'Los audios se transcriben para poder leerlos. Puedes escucharlos y borrarlos antes de enviar.'})];
+const thanks = () => [
+  el('h1', {tabIndex:-1, textContent:'¡Listo, gracias!'}),
+  el('p', {textContent:'Con esto me hago una primera idea de tu trabajo. El detalle lo vemos cuando nos reunamos.'})];
+const question = (q, n) => [
+  el('p', {className:'count', textContent:`${n+1} de ${STEPS.length}`}), el('h2', {tabIndex:-1, textContent:q.title}),
+  q.sub ? el('p', {className:'sub', textContent:q.sub}) : null, ...views[q.type](q, state.answers[q.id] || (state.answers[q.id] = {}))];
+function renderReview() {
+  document.body.classList.add('review'); document.querySelector('.bar').hidden = true;
+  // On the board the frequency options are listed once instead of under every task.
+  views.matrix = q => [
+    el('p', {className:'cap', textContent:'Opciones para cada tarea:'}),
+    el('div', {className:'pills'}, ...FREQ.map(c => el('span', {className:'pill'}, el('span', {textContent:c})))),
+    el('p', {className:'cap', textContent:'Tareas:'}), el('ol', {}, ...q.rows.map(r => el('li', {textContent:r})))];
+  const board = el('div', {className:'board'}, ...[welcome(), ...STEPS.map(question), thanks()].map(kids => el('section', {className:'card', inert:true}, ...kids)));
+  const btns = [3,4].map(n => el('button', {type:'button', className:'btn', textContent:n+' columnas', onclick:()=>cols(n)}));
+  const cols = n => { board.style.setProperty('--cols', n); btns.forEach((b,i) => b.setAttribute('aria-pressed', i+3 === n)); };
+  cols(4);
+  $('app').replaceChildren(el('div', {className:'tools'}, ...btns, el('span', {textContent:'Vista de revisión: aquí no se puede responder.'})), board);
+}
+function render() {
+  const app = $('app'); $('preview').hidden = !!ENDPOINT;
+  if (done) {
+    $('fill').style.width = '100%';
+    app.replaceChildren(el('section', {className:'card'}, ...(ENDPOINT ? thanks() : [el('h1', {tabIndex:-1, textContent:'Fin de la vista previa'}), el('p', {textContent:'Tus respuestas no se enviaron ni se guardaron.'})])));
+  } else if (state.step < 0) {
+    $('fill').style.width = '0';
+    app.replaceChildren(el('section', {className:'card'}, ...welcome(),
+      el('div', {className:'nav'}, el('button', {type:'button', className:'btn main', textContent:'Empezar', onclick:()=>go(0)}))));
+  } else {
+    const n = state.step, q = STEPS[n], last = n === STEPS.length-1;
+    $('fill').style.width = ((n+1)/STEPS.length*100) + '%';
+    const err = el('p', {className:'err', role:'alert'});
+    const next = el('button', {type:'button', className:'btn main', textContent:last?'Enviar':'Siguiente', onclick:() => {
+      if (rec) { err.textContent = 'Primero detén la grabación.'; return; }
+      const p = problem(q); if (p) { err.textContent = p; return; }
+      last ? submit(next, err) : go(n+1);
+    }});
+    app.replaceChildren(el('section', {className:'card'}, ...question(q, n), err,
+      el('div', {className:'nav'}, el('button', {type:'button', className:'btn', textContent:'Atrás', onclick:()=>{ if (rec) { err.textContent='Primero detén la grabación.'; return; } go(n-1); }}), next)));
+    if (q.type==='open') drawClips(q.id);
+    for (const ev of ['click','input']) app.firstChild.addEventListener(ev, () => { err.textContent = ''; }, true);
+  }
+  scrollTo(0,0); app.querySelector('h1,h2').focus({preventScroll:true});
+}
+function go(n) { state.step = n; save(); render(); }
+addEventListener('beforeunload', e => { if (!done && (rec || allClips().some(c => c.status !== 'ok'))) e.preventDefault(); });
+if (state.step >= STEPS.length) state.step = 0;
+REVIEW ? renderReview() : render();
+</script>
+</body>
+</html>
