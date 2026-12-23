@@ -146,9 +146,8 @@ const uuid = () => crypto.randomUUID ? crypto.randomUUID() :
 
 let state = {id: uuid(), step: -1, answers: {}, clips: {}};
 if (!REVIEW) try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.id) state = s; } catch (e) {}
-// Clips that never reached the server have no audio after a reload, so they are dropped.
-for (const q in state.clips) state.clips[q] = state.clips[q].filter(c => c.status === 'ok' && ENDPOINT);
 const blobs = new Map();
+const lost = new Set(); // questions with a clip that could not be recovered after a reload
 let rec = null, sending = false, done = false;
 
 const save = () => { if (!REVIEW) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
@@ -167,6 +166,37 @@ const toB64 = blob => new Promise((ok, no) => {
   const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',')+1)); r.onerror = no; r.readAsDataURL(blob);
 });
 
+// Each recording stays in this browser (IndexedDB) until the server confirms it, so a reload does not lose it.
+// If the browser blocks or hangs on IndexedDB, the form keeps working without that copy.
+let dbOpen;
+function idb(mode, run) {
+  dbOpen = dbOpen || new Promise((ok, no) => {
+    const r = indexedDB.open('cinepolis-intake', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const work = dbOpen.then(db => new Promise((ok, no) => {
+    const t = db.transaction('clips', mode), r = run(t.objectStore('clips'));
+    t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error);
+  }));
+  return Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('indexedDB timeout')), 3000))]);
+}
+const keepClip = async (id, blob) => { const buf = await blob.arrayBuffer(); await idb('readwrite', s => s.put({buf, type:blob.type}, id)); };
+const dropClip = id => idb('readwrite', s => s.delete(id)).catch(console.error);
+async function restoreClips() {
+  for (const q in state.clips) {
+    const found = [];
+    for (const c of state.clips[q]) {
+      if (c.status !== 'ok') {
+        const k = await idb('readonly', s => s.get(c.id)).catch(console.error);
+        if (!k) { lost.add(q); continue; }
+        blobs.set(c.id, new Blob([k.buf], {type:k.type})); c.status = 'bad';
+      }
+      if (ENDPOINT) found.push(c);
+    }
+    state.clips[q] = found;
+  }
+}
+
 async function upload(q, clip) {
   clip.status = 'up'; drawClips(q);
   try {
@@ -176,7 +206,7 @@ async function upload(q, clip) {
       if (j.size !== blob.size) throw new Error('size mismatch');
       clip.filename = j.filename;
     }
-    clip.status = 'ok';
+    clip.status = 'ok'; dropClip(clip.id);
   } catch (e) { console.error(e); clip.status = 'bad'; }
   save(); drawClips(q);
 }
@@ -197,7 +227,7 @@ function drawClips(q) {
   }));
 }
 function removeClip(q, c) {
-  state.clips[q] = clipsOf(q).filter(x => x !== c); blobs.delete(c.id); save(); drawClips(q);
+  state.clips[q] = clipsOf(q).filter(x => x !== c); blobs.delete(c.id); dropClip(c.id); save(); drawClips(q);
   if (ENDPOINT && c.filename) post({action:'delete-audio', submission_id:state.id, filename:c.filename}).catch(console.error);
 }
 
@@ -222,7 +252,8 @@ async function toggleRec(q, btn, msg) {
     const blob = new Blob(chunks, {type:(recorder.mimeType || 'audio/webm').split(';')[0]});
     if (!blob.size) { msg.textContent = 'No se grabó nada. Prueba otra vez.'; return; }
     const clip = {id:uuid(), sec:(Date.now()-t0)/1000, status:'up'};
-    blobs.set(clip.id, blob); clipsOf(q).push(clip); upload(q, clip);
+    blobs.set(clip.id, blob); clipsOf(q).push(clip); lost.delete(q); save(); drawClips(q);
+    keepClip(clip.id, blob).catch(console.error).then(() => upload(q, clip));
   };
   rec = {recorder}; recorder.start(1000);
   btn.classList.add('on'); text.textContent = 'Detener · 0:00';
@@ -243,7 +274,7 @@ const views = {
     return [...f('nombre','Nombre y apellido','text','name'), ...f('correo','Correo de trabajo','email','email')];
   },
   open(q, a) {
-    const msg = el('p', {className:'hint st-bad', role:'status'});
+    const msg = el('p', {className:'hint st-bad', role:'status', textContent: lost.has(q.id) ? 'Uno de tus audios no alcanzó a guardarse. Grábalo otra vez o escribe tu respuesta aquí abajo.' : ''});
     const btn = el('button', {type:'button', className:'rec'}, el('span', {className:'dot'}), el('span', {textContent: clipsOf(q.id).length ? 'Grabar otro audio' : 'Grabar audio'}));
     btn.onclick = () => toggleRec(q.id, btn, msg);
     return [
@@ -399,11 +430,17 @@ function render() {
 }
 function go(n) { state.step = n; save(); render(); }
 addEventListener('beforeunload', e => { if (!done && (rec || allClips().some(c => c.status !== 'ok'))) e.preventDefault(); });
-if (state.step >= STEPS.length) state.step = 0;
-// A draft from an earlier version of the form goes back to the first question it has not answered.
-const gap = STEPS.findIndex(problem);
-if (gap >= 0 && state.step > gap) state.step = gap;
-REVIEW ? renderReview() : render();
+async function start() {
+  if (REVIEW) return renderReview();
+  await restoreClips();
+  if (state.step >= STEPS.length) state.step = 0;
+  // A draft goes back to the first question it has not answered, or whose recording was lost.
+  const gap = STEPS.findIndex(q => problem(q) || lost.has(q.id));
+  if (gap >= 0 && state.step > gap) state.step = gap;
+  save(); render();
+  for (const [q, list] of Object.entries(state.clips)) for (const c of list) if (c.status === 'bad') upload(q, c);
+}
+start();
 </script>
 </body>
 </html>
