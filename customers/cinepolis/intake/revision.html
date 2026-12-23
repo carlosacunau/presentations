@@ -56,6 +56,9 @@ legend{font-weight:600;float:left;width:100%;margin-bottom:8px}
 .pills{clear:both;display:flex;flex-wrap:wrap;gap:8px}
 .pill{cursor:pointer}
 .pill span{display:block;border:1px solid var(--edge);border-radius:4px;padding:8px 12px;font-size:15px}
+.rank span{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:28px;height:28px;border:1px solid var(--edge);border-radius:4px;display:grid;place-items:center;font-size:15px}
+.opt input:checked+span .num{background:var(--violet);border-color:var(--violet);color:var(--void)}
 .err{color:var(--red);font-weight:600;margin-top:16px}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
 .btn{font:inherit;font-weight:700;min-height:50px;padding:0 24px;border-radius:4px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
@@ -68,6 +71,9 @@ legend{font-weight:600;float:left;width:100%;margin-bottom:8px}
 .tools .btn[aria-pressed=true]{background:var(--indigo);border-color:var(--violet);color:#fff}
 .board{display:grid;align-items:stretch;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:16px}
 .board .card{margin:0;padding:20px 18px;font-size:15px}
+.review .preview{color:var(--ink)}.preview ul{padding-left:20px}
+.board .new{border-color:var(--violet)}
+.tag{display:inline-block;background:var(--violet);color:var(--void);font-size:13px;font-weight:700;border-radius:4px;padding:2px 9px;margin-bottom:8px}
 .board h1,.board h2{font-size:20px}
 .board .sub{margin-bottom:12px}
 .board .prompts{padding:12px 14px;margin:12px 0}
@@ -97,6 +103,7 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzgO-3aEc0cDLRkND5Cf0O
 const MAX_REC_SEC = 600;
 
 const FREQ = ['Cada día','Cada semana','Cada mes','Casi nunca, pero debería','Nunca, no me toca'];
+const TIEMPO = ['Menos de 1 hora','Entre 1 y 3 horas','Entre 3 y 5 horas','Más de 5 horas','No lo sé'];
 const T_VENTAS = ['Preparar cotizaciones o propuestas','Buscar información antes de una reunión','Escribir correos a clientes','Agendar reuniones','Hacer seguimiento a propuestas enviadas','Revisar el estado de los leads'];
 const T_CONTROL = ['Confirmar eventos','Hacer notas de venta','Validar códigos emitidos','Cruzar cotizaciones con notas de venta y facturas','Revisar comisiones','Armar reportes'];
 
@@ -112,9 +119,8 @@ const ALL = [
   prompts:['Qué es lo que siempre queda para después','Qué te lo impide: tiempo, información, herramientas u otra cosa','Qué mejoraría si lo hicieras','En qué usarías dos horas libres a la semana']},
  {id:'frec_clientes',type:'matrix',title:'¿Con qué frecuencia haces estas tareas de ventas?',sub:'Elige una opción para cada tarea.',rows:T_VENTAS},
  {id:'frec_control',type:'matrix',title:'¿Con qué frecuencia haces estas tareas de eventos, facturación y reportes?',sub:'Elige una opción para cada tarea.',rows:T_CONTROL},
- {id:'top3',type:'multi',other:true,max:3,title:'¿Qué te quita más tiempo?',sub:'Elige hasta tres.',options:[...T_VENTAS,...T_CONTROL]},
- {id:'horas',type:'single',title:'¿Cuánto tiempo a la semana te toman las tareas que acabas de marcar?',sub:'Un aproximado está bien.',
-  options:['Menos de 2 horas','Entre 2 y 5 horas','Entre 5 y 10 horas','Más de 10 horas','No lo sé']},
+ {id:'orden',type:'rank',title:'Ordena tus tareas según el tiempo que te quitan.',sub:'Toca primero la que más tiempo te quita (1), después la que sigue, y así hasta la que menos. Si te equivocas, tócala otra vez para quitarla.'},
+ {id:'tiempo',type:'matrix',cols:TIEMPO,title:'¿Cuánto tiempo te toma cada tarea?',sub:'Piensa en una semana en la que haces esa tarea. Un aproximado está bien.'},
  {id:'tipo_manual',type:'multi',other:true,none:'Ninguna de estas',title:'¿Cuáles de estas cosas te pasan seguido?',sub:'Marca todas las que apliquen.',
   options:['Copio datos de un lugar a otro','Armo el mismo reporte o documento una y otra vez','Busco información en correos, carpetas o chats','Reviso o corrijo datos que vienen con errores','Respondo las mismas preguntas muchas veces','Recibo solicitudes y las reparto a otras personas','Hago seguimiento a mano para que nada se pierda','Espero aprobaciones o respuestas para poder avanzar','Ninguna de estas']}
 ];
@@ -222,6 +228,14 @@ async function toggleRec(q, btn, msg) {
   btn.classList.add('on'); text.textContent = 'Detener · 0:00';
 }
 
+// The ranking lists the tasks done at least once a month, plus "Otra"; the time question follows that order.
+const MAX_RANK = 10;
+const doneTasks = () => [['frec_clientes',T_VENTAS],['frec_control',T_CONTROL]].flatMap(([id, rows]) => rows.filter(r => FREQ.slice(0,3).includes((state.answers[id]||{})[r])));
+const ranked = () => { const ok = [...doneTasks(), 'Otra']; return ((state.answers.orden||{}).values||[]).filter(v => ok.includes(v)); };
+const nameOf = v => v === 'Otra' ? 'Otra: ' + (state.answers.orden.other||'').trim() : v;
+const rowsOf = q => q.rows || ranked();
+const NO_TASKS = 'No marcaste tareas que hagas todos los meses.';
+
 const views = {
   contact(q, a) {
     const f = (k, label, type, ac) => [el('label', {className:'f', htmlFor:k, textContent:label}),
@@ -239,13 +253,30 @@ const views = {
       el('p', {className:'or', textContent:'o escribe tu respuesta'}),
       el('textarea', {value:a.text||'', 'aria-label':q.title, oninput:e=>{a.text=e.target.value; save();}})];
   },
-  single(q, a) { return q.options.map(o => el('label', {className:'opt'}, el('input', {type:'radio', name:q.id, checked:a.value===o, onchange:()=>{a.value=o; save();}}), el('span', {textContent:o}))); },
+  rank(q, a) {
+    const tasks = doneTasks(), badges = [];
+    a.values = ranked();
+    const other = el('input', {type:'text', value:a.other||'', placeholder:'¿Cuál?', 'aria-label':'¿Cuál?', style:'margin-top:9px', oninput:e=>{a.other=e.target.value; save();}});
+    const sync = () => {
+      badges.forEach(({i, b}) => {
+        const at = a.values.indexOf(i.value);
+        i.checked = at >= 0; b.textContent = at < 0 ? '' : at + 1; i.disabled = at < 0 && a.values.length >= MAX_RANK;
+      });
+      other.hidden = !a.values.includes('Otra'); save();
+    };
+    const nodes = [...tasks, 'Otra'].map(o => {
+      const b = el('b', {className:'num'});
+      const i = el('input', {type:'checkbox', value:o, onchange:() => { a.values = i.checked ? [...a.values, o] : a.values.filter(v => v !== o); sync(); }});
+      badges.push({i, b}); return el('label', {className:'opt rank'}, i, el('span', {}, b, o));
+    });
+    sync(); return [tasks.length ? null : el('p', {textContent:NO_TASKS + ' Si hay otra que te quite tiempo, agrégala aquí.'}), ...nodes, other].filter(Boolean);
+  },
   multi(q, a) {
     a.values = a.values || [];
     const opts = q.other ? [...q.options, 'Otra'] : q.options, inputs = [];
     const other = el('input', {type:'text', value:a.other||'', placeholder:'¿Cuál?', 'aria-label':'¿Cuál?', hidden:!a.values.includes('Otra'), style:'margin-top:9px', oninput:e=>{a.other=e.target.value; save();}});
     const sync = () => {
-      inputs.forEach(i => { i.checked = a.values.includes(i.value); i.disabled = !!q.max && !i.checked && a.values.length >= q.max; });
+      inputs.forEach(i => { i.checked = a.values.includes(i.value); });
       other.hidden = !a.values.includes('Otra'); save();
     };
     const nodes = opts.map(o => {
@@ -260,17 +291,23 @@ const views = {
     sync(); return [...nodes, other];
   },
   matrix(q, a) {
-    return q.rows.map((r, n) => el('fieldset', {}, el('legend', {textContent:r}), el('div', {className:'pills'},
-      ...FREQ.map(c => el('label', {className:'pill'}, el('input', {type:'radio', name:q.id+n, checked:a[r]===c, onchange:()=>{a[r]=c; save();}}), el('span', {textContent:c}))))));
+    const rows = rowsOf(q);
+    if (!rows.length) return [el('p', {textContent:NO_TASKS + ' Pasa a la siguiente pregunta.'})];
+    return rows.map((r, n) => el('fieldset', {}, el('legend', {textContent:nameOf(r)}), el('div', {className:'pills'},
+      ...(q.cols || FREQ).map(c => el('label', {className:'pill'}, el('input', {type:'radio', name:q.id+n, checked:a[r]===c, onchange:()=>{a[r]=c; save();}}), el('span', {textContent:c}))))));
   }
 };
 function problem(q) {
   const a = state.answers[q.id] || {};
   if (q.type==='contact') { if (!(a.nombre||'').trim()) return 'Escribe tu nombre.'; if (!/^\S+@\S+\.\S+$/.test((a.correo||'').trim())) return 'Revisa tu correo.'; }
   if (q.type==='open' && !(a.text||'').trim() && !clipsOf(q.id).length) return 'Graba un audio o escribe tu respuesta para seguir.';
-  if (q.type==='single' && !a.value) return 'Elige una opción.';
+  if (q.type==='rank') {
+    if (ranked().includes('Otra') && !(a.other||'').trim()) return 'Escribe cuál es la otra.';
+    const m = Math.min(doneTasks().length, MAX_RANK - ranked().includes('Otra')) - ranked().filter(v => v !== 'Otra').length;
+    if (m > 0) return m === 1 ? 'Te falta ordenar una tarea.' : `Te falta ordenar ${m} tareas.`;
+  }
   if (q.type==='multi') { if (!(a.values||[]).length) return 'Marca al menos una opción.'; if (a.values.includes('Otra') && !(a.other||'').trim()) return 'Escribe cuál es la otra.'; }
-  if (q.type==='matrix') { const m = q.rows.filter(r => !a[r]).length; if (m) return m === 1 ? 'Te falta una tarea.' : `Te faltan ${m} tareas.`; }
+  if (q.type==='matrix') { const m = rowsOf(q).filter(r => !a[r]).length; if (m) return m === 1 ? 'Te falta una tarea.' : `Te faltan ${m} tareas.`; }
   return '';
 }
 function flat() {
@@ -279,9 +316,9 @@ function flat() {
     const a = state.answers[q.id] || {};
     if (q.type==='contact') { out.nombre = a.nombre.trim(); out.correo = a.correo.trim(); }
     if (q.type==='open') { out[q.id] = (a.text||'').trim(); out[q.id+'_audio'] = clipsOf(q.id).map(c => c.filename).filter(Boolean); }
-    if (q.type==='single') out[q.id] = a.value;
+    if (q.type==='rank') out[q.id] = ranked().map((v, i) => `${i+1}. ${nameOf(v)}`).join(' | ');
     if (q.type==='multi') out[q.id] = a.values.map(v => v==='Otra' ? 'Otra: ' + a.other.trim() : v).join(' | ');
-    if (q.type==='matrix') q.rows.forEach(r => out[q.id+': '+r] = a[r]);
+    if (q.type==='matrix') rowsOf(q).forEach(r => out[q.id+': '+r] = a[r]);
   }
   return out;
 }
@@ -315,13 +352,25 @@ function renderReview() {
   // On the board the frequency options are listed once instead of under every task.
   views.matrix = q => [
     el('p', {className:'cap', textContent:'Opciones para cada tarea:'}),
-    el('div', {className:'pills'}, ...FREQ.map(c => el('span', {className:'pill'}, el('span', {textContent:c})))),
-    el('p', {className:'cap', textContent:'Tareas:'}), el('ol', {}, ...q.rows.map(r => el('li', {textContent:r})))];
-  const board = el('div', {className:'board'}, ...[welcome(), ...STEPS.map(question), thanks()].map(kids => el('section', {className:'card', inert:true}, ...kids)));
+    el('div', {className:'pills'}, ...(q.cols || FREQ).map(c => el('span', {className:'pill'}, el('span', {textContent:c})))),
+    el('p', {className:'cap', textContent: q.rows ? 'Tareas:' : 'Las tareas aparecen en el orden que cada persona les dio. Ejemplo:'}), el('ol', {}, ...rowsOf(q).map(r => el('li', {textContent:r})))];
+  // Sample answers, so the ranking shows how it looks once someone has ordered some tasks.
+  state.answers = {
+    frec_clientes: Object.fromEntries(T_VENTAS.map(r => [r, FREQ[0]])), frec_control: Object.fromEntries(T_CONTROL.map(r => [r, FREQ[0]])),
+    orden: {values:['Armar reportes','Preparar cotizaciones o propuestas','Hacer seguimiento a propuestas enviadas','Confirmar eventos']}};
+  const rankView = views.rank;
+  views.rank = (q, a) => [el('p', {className:'cap', textContent:'A cada persona le aparecen solo las tareas que hace al menos una vez al mes, y ordena hasta 10. Ejemplo con cuatro ya ordenadas:'}), ...rankView(q, a)];
+  const changed = ['orden','tiempo'];
+  const cards = [[welcome()], ...STEPS.map((q, n) => [question(q, n), changed.includes(q.id)]), [thanks()]];
+  const board = el('div', {className:'board'}, ...cards.map(([kids, isNew]) =>
+    el('section', {className:'card' + (isNew ? ' new' : ''), inert:true}, isNew ? el('p', {className:'tag', textContent:'Cambió'}) : null, ...kids)));
+  const news = el('div', {className:'preview'}, el('b', {textContent:'Qué cambió'}), el('ul', {},
+    el('li', {textContent:'Pregunta 8: ahora se ordenan las tareas, desde la que más tiempo quita (1) hasta la que menos (máximo 10). Antes se elegían tres.'}),
+    el('li', {textContent:'Pregunta 9: ahora se marca el tiempo de cada tarea. Antes era un solo tiempo para todas.'})));
   const btns = [3,4].map(n => el('button', {type:'button', className:'btn', textContent:n+' columnas', onclick:()=>cols(n)}));
   const cols = n => { board.style.setProperty('--cols', n); btns.forEach((b,i) => b.setAttribute('aria-pressed', i+3 === n)); };
   cols(4);
-  $('app').replaceChildren(el('div', {className:'tools'}, ...btns, el('span', {textContent:'Vista de revisión: aquí no se puede responder.'})), board);
+  $('app').replaceChildren(el('div', {className:'tools'}, ...btns, el('span', {textContent:'Vista de revisión: aquí no se puede responder.'})), news, board);
 }
 function render() {
   const app = $('app'); $('preview').hidden = !!ENDPOINT;
@@ -351,6 +400,9 @@ function render() {
 function go(n) { state.step = n; save(); render(); }
 addEventListener('beforeunload', e => { if (!done && (rec || allClips().some(c => c.status !== 'ok'))) e.preventDefault(); });
 if (state.step >= STEPS.length) state.step = 0;
+// A draft from an earlier version of the form goes back to the first question it has not answered.
+const gap = STEPS.findIndex(problem);
+if (gap >= 0 && state.step > gap) state.step = gap;
 REVIEW ? renderReview() : render();
 </script>
 </body>
