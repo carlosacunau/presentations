@@ -58,7 +58,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <button id="carta"><div id="palabra"></div><div id="detalle"></div><div id="reto"></div><div id="pasos"></div></button>
   <div id="tiempo" role="timer">60</div>
   <div class="fila"><button id="otra">Otra palabra</button><button id="reloj" class="fuerte">Empezar</button></div>
-  <div class="fila"><button id="volver">Terminar turno</button></div>
+  <div class="fila"><button id="volver">Siguiente jugador</button></div>
 </main>
 
 <script>
@@ -100,7 +100,7 @@ function sacar() {
   const [palabra, no] = c.x.split(': '), retos = JUEGO[accion].retos;
   const reto = Math.random() < .2 ? retos[Math.floor(Math.random() * retos.length)] : '';
   carta = {palabra, no, reto, pasos: c.n + 1 + (reto ? 1 : 0)};
-  parar(); mostrar(false);
+  parar(); mostrar(true);
 }
 function mostrar(v) {
   visible = v;
