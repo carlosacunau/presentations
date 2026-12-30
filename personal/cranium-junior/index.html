@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- lifecycle: keep -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5b2a86">
+<title>Palabras para jugar</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;background:#5b2a86;color:#fff;min-height:100dvh;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{max-width:640px;margin:auto;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;text-align:center}
+p{text-align:center;font-size:17px;line-height:1.35}
+button{font:inherit;font-weight:800;border:0;border-radius:22px;cursor:pointer;color:inherit}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:340px}
+.grid button{font-size:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.grid span{font-size:58px;line-height:1}
+.actuar{background:#7ac943;color:#12300a}.describir{background:#ffe14d;color:#3d3000}
+.moldear{background:#d92f45;color:#fff}.pintar{background:#1f7fd1;color:#fff}
+.niveles{display:flex;gap:8px}
+.niveles button{flex:1;padding:13px 4px;font-size:17px;background:#ffffff26;color:#fff}
+.niveles [aria-pressed=true]{background:#fff;color:#5b2a86}
+#carta{flex:1;min-height:300px;width:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#palabra{font-size:clamp(34px,10vw,56px);line-height:1.1;overflow-wrap:anywhere}
+#detalle,#reto{font-size:20px;font-weight:700;line-height:1.3}
+#reto{background:#0000002e;border-radius:14px;padding:10px 14px}
+#pasos{font-size:22px;background:#fff;color:#222;border-radius:99px;padding:8px 20px}
+#tiempo{font-size:58px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+#tiempo.poco{color:#ffe14d}
+.fila{display:flex;gap:10px}
+.fila button{flex:1;padding:17px 6px;font-size:18px;background:#ffffff26}
+.fila .fuerte{background:#fff;color:#5b2a86}
+</style>
+</head>
+<body>
+<main id="inicio">
+  <h1>¿En qué color estás?</h1>
+  <div class="grid">
+    <button class="actuar" data-a="actuar"><span>🎭</span>Actuar</button>
+    <button class="describir" data-a="describir"><span>💬</span>Describir</button>
+    <button class="moldear" data-a="moldear"><span>🏺</span>Moldear</button>
+    <button class="pintar" data-a="pintar"><span>🎨</span>Pintar</button>
+  </div>
+  <p>¿Casilla de varios colores? Elige la que quieras.</p>
+  <div class="niveles" role="group" aria-label="Dificultad">
+    <button data-n="facil">Fácil</button><button data-n="todo">Mezclado</button><button data-n="dificil">Difícil</button>
+  </div>
+</main>
+
+<main id="juego" hidden>
+  <h1 id="titulo"></h1>
+  <p id="regla"></p>
+  <button id="carta"><div id="palabra"></div><div id="detalle"></div><div id="reto"></div><div id="pasos"></div></button>
+  <div id="tiempo" role="timer">60</div>
+  <div class="fila"><button id="otra">Otra palabra</button><button id="reloj" class="fuerte">Empezar</button></div>
+  <div class="fila"><button id="volver">Terminar turno</button></div>
+</main>
+
+<script>
+// Cada lista: [nivel 1, nivel 2, nivel 3]. El nivel es también la cantidad de casillas.
+// En "describir", lo que va después de ":" son las palabras prohibidas.
+const L = s => s.split('|').map(x => x.trim());
+const JUEGO = {
+  actuar: {t:'🎭 Actuar', r:'Usa gestos y sonidos, pero sin hablar.', retos:['sin hacer ningún sonido','sin usar las manos','en cámara lenta','sin levantarte de la silla'], p:[
+    L('robot sin batería|caminar sobre hielo|comer un limón|portero de fútbol|gato que odia el agua|abrir un regalo feo|lavarse los dientes con sueño|gorila enojado|montar a caballo|pingüino con frío|inflar un globo gigante|bebé que aprende a caminar|pisar un chicle|vampiro al amanecer'),
+    L('astronauta en la Luna|atrapado en un ascensor|pasear un perro muy fuerte|mosquito en la noche|mago al que le falla el truco|dormirse en clase|cruzar un puente colgante|perder un diente|armar una carpa con viento|probar una sopa hirviendo|buscar los lentes que tienes puestos|cantante famoso|entrar al mar con agua fría|esconderse de un monstruo'),
+    L('estatua que cobra vida|buscar señal de wifi|director de orquesta|turista perdido|aguantar las ganas de ir al baño|ver una película de terror|llegar tarde al colegio|marioneta sin hilos|ganar la lotería|viajar en el tiempo|ser invisible|manejar con mucho tráfico|detective que encuentra una pista|equilibrista con miedo a las alturas')]},
+  describir: {t:'💬 Describir', r:'Explícalo sin decir la palabra ni las prohibidas.', retos:['con voz de robot','susurrando','usando solo 5 palabras','cantando'], p:[
+    L('volcán: lava, montaña|pirata: barco, tesoro|semáforo: rojo, verde|vampiro: sangre, noche|pingüino: frío, ave|paraguas: lluvia, agua|bombero: fuego, camión|jirafa: cuello, alto|helado: frío, dulce|castillo: rey, princesa|espejo: ver, reflejo|dentista: dientes, boca|abeja: miel, amarillo|ascensor: subir, edificio'),
+    L('sombra: sol, oscuro|eco: voz, repetir|recreo: colegio, jugar|brújula: norte, mapa|cosquillas: reír, tocar|pesadilla: sueño, miedo|fósil: dinosaurio, hueso|hipo: respirar, agua|disfraz: ropa, Halloween|desierto: arena, calor|contraseña: clave, secreto|arcoíris: colores, lluvia|imán: metal, pegar|vacaciones: viaje, colegio'),
+    L('secreto: contar, nadie|gravedad: caer, Tierra|aburrimiento: nada, hacer|mentira: verdad, decir|suerte: ganar, trébol|ayer: hoy, día|silencio: ruido, callar|amistad: amigo, querer|infinito: números, final|celos: hermano, envidia|futuro: mañana, tiempo|valiente: miedo, héroe|memoria: recordar, olvidar|electricidad: luz, enchufe')]},
+  moldear: {t:'🏺 Moldear', r:'Hazlo con la masa, sin hablar.', retos:['con los ojos cerrados','con una sola mano','sin usar los accesorios'], p:[
+    L('caracol|pizza|cactus|pulpo|corona|helado derretido|tortuga|serpiente|zapato|hongo|muñeco de nieve|dona|guitarra|araña'),
+    L('nido con huevos|submarino|castillo|momia|canguro con su bebé|hamburguesa mordida|ballena|volcán en erupción|cocodrilo con la boca abierta|cofre del tesoro|helicóptero|elefante|control de videojuegos|taza de chocolate'),
+    L('montaña rusa|laberinto|huella de dinosaurio|dragón dormido|tornado|isla desierta|sistema solar|persona haciendo yoga|telaraña|estadio de fútbol|puente|ola gigante|iglú|calcetín con un hueco')]},
+  pintar: {t:'🎨 Pintar', r:'Dibújalo sin escribir letras ni números.', retos:['con los ojos cerrados','con la otra mano','sin levantar el lápiz','con el papel sobre tu cabeza'], p:[
+    L('sirena|telaraña|cohete|espantapájaros|dinosaurio|casa embrujada|unicornio|bicicleta|isla con palmera|robot|dragón|cangrejo|torta de cumpleaños|tren'),
+    L('eclipse|buzo|robot cocinero|partido de fútbol|pez fuera del agua|hombre invisible|perro paseando a su dueño|circo|parque de diversiones|terremoto|mapa del tesoro|ladrón|máquina del tiempo|gemelos'),
+    L('viento|silencio|dolor de muelas|fin del mundo|lunes por la mañana|eco|sueño raro|mal olor|hambre|mudanza|contaminación|susto|calor|buena suerte')]}
+};
+const NIV = {facil:[0,1], todo:[0,1,2], dificil:[1,2]};
+const $ = id => document.getElementById(id);
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+
+let nivel = leer('cj-nivel', 'todo'), usadas = leer('cj-usadas', {}), accion, carta, visible, fin = 0, tic, audio;
+if (!NIV[nivel]) nivel = 'todo';
+
+function sacar() {
+  const todas = NIV[nivel].flatMap(n => JUEGO[accion].p[n].map(x => ({x, n})));
+  let vistas = usadas[accion] || [], libres = todas.filter(c => !vistas.includes(c.x));
+  if (!libres.length) { vistas = vistas.filter(v => !todas.some(c => c.x === v)); libres = todas }
+  const c = libres[Math.floor(Math.random() * libres.length)];
+  usadas[accion] = [...vistas, c.x]; guardar('cj-usadas', usadas);
+  const [palabra, no] = c.x.split(': '), retos = JUEGO[accion].retos;
+  const reto = Math.random() < .2 ? retos[Math.floor(Math.random() * retos.length)] : '';
+  carta = {palabra, no, reto, pasos: c.n + 1 + (reto ? 1 : 0)};
+  parar(); mostrar(false);
+}
+function mostrar(v) {
+  visible = v;
+  $('palabra').textContent = v ? carta.palabra[0].toUpperCase() + carta.palabra.slice(1) : '👀 Toca para ver';
+  $('detalle').textContent = v ? (carta.no ? '🚫 No digas: ' + carta.no : '') : 'Que nadie más mire la pantalla';
+  $('reto').textContent = '⭐ Reto: ' + carta.reto; $('reto').hidden = !v || !carta.reto;
+  $('pasos').textContent = 'Si adivinan, avanza ' + carta.pasos; $('pasos').hidden = !v;
+}
+function parar() { clearInterval(tic); fin = 0; $('tiempo').textContent = 60; $('tiempo').className = ''; $('reloj').textContent = 'Empezar' }
+function pitar() {
+  if (!audio) return;
+  [0, .25, .5].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); g.gain.value = .25; o.frequency.value = 660; o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .16) });
+}
+$('reloj').onclick = () => {
+  if (fin) return parar();
+  try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch {}
+  parar(); mostrar(false); fin = Date.now() + 60000; $('reloj').textContent = 'Parar';
+  tic = setInterval(() => {
+    const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+    $('tiempo').textContent = s; $('tiempo').className = s <= 10 ? 'poco' : '';
+    if (!s) { clearInterval(tic); fin = 0; $('tiempo').textContent = '¡Tiempo!'; $('reloj').textContent = 'Otra vez'; pitar() }
+  }, 200);
+};
+$('carta').onclick = () => mostrar(!visible);
+$('otra').onclick = sacar;
+$('volver').onclick = () => { parar(); $('juego').hidden = true; $('inicio').hidden = false };
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+  accion = b.dataset.a; $('titulo').textContent = JUEGO[accion].t; $('regla').textContent = JUEGO[accion].r; $('carta').className = accion;
+  sacar(); $('inicio').hidden = true; $('juego').hidden = false; scrollTo(0, 0);
+});
+const niveles = document.querySelectorAll('[data-n]');
+const pintarNivel = () => niveles.forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nivel));
+niveles.forEach(b => b.onclick = () => { nivel = b.dataset.n; guardar('cj-nivel', nivel); pintarNivel() });
+pintarNivel();
+</script>
+</body>
+</html>
