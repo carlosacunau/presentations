@@ -46,6 +46,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
     <button class="moldear" data-a="moldear"><span>🏺</span>Moldear</button>
     <button class="pintar" data-a="pintar"><span>🎨</span>Pintar</button>
   </div>
+  <div class="fila" id="filaUltima"><button id="ultima">↩ Ver la última carta</button></div>
   <p>¿Casilla de varios colores? Elige la que quieras.</p>
   <div class="niveles" role="group" aria-label="Dificultad">
     <button data-n="facil">Fácil</button><button data-n="todo">Mezclado</button><button data-n="dificil">Difícil</button>
@@ -58,7 +59,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <button id="carta"><div id="palabra"></div><div id="detalle"></div><div id="reto"></div><div id="pasos"></div></button>
   <div id="tiempo" role="timer">60</div>
   <div class="fila"><button id="otra">Otra palabra</button><button id="reloj" class="fuerte">Empezar</button></div>
-  <div class="fila"><button id="volver">Siguiente jugador</button></div>
+  <div class="fila"><button id="anterior">↩ Anterior</button><button id="volver">Siguiente jugador</button></div>
 </main>
 
 <script>
@@ -88,6 +89,8 @@ const $ = id => document.getElementById(id);
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 
+// Últimas cartas, para volver si alguien toca "Siguiente jugador" u "Otra palabra" por error.
+let historial = leer('cj-historial', []);
 let nivel = leer('cj-nivel', 'todo'), usadas = leer('cj-usadas', {}), accion, carta, visible, fin = 0, tic, audio;
 if (!NIV[nivel]) nivel = 'todo';
 
@@ -100,7 +103,18 @@ function sacar() {
   const [palabra, no] = c.x.split(': '), retos = JUEGO[accion].retos;
   const reto = Math.random() < .2 ? retos[Math.floor(Math.random() * retos.length)] : '';
   carta = {palabra, no, reto, pasos: c.n + 1 + (reto ? 1 : 0)};
-  parar(); mostrar(true);
+  historial = [...historial, {accion, carta}].slice(-10); guardar('cj-historial', historial);
+  parar(); mostrar(true); botones();
+}
+function botones() { $('filaUltima').hidden = !historial.length; $('anterior').hidden = historial.length < 2 }
+function abrir(a) {
+  accion = a; $('titulo').textContent = JUEGO[a].t; $('regla').textContent = JUEGO[a].r; $('carta').className = a;
+  $('inicio').hidden = true; $('juego').hidden = false; scrollTo(0, 0);
+}
+// Vuelve a la última carta del historial, tapada, y retoma el reloj si todavía corría.
+function recuperar() {
+  const h = historial.at(-1); carta = h.carta; abrir(h.accion); parar(); mostrar(false); botones();
+  if (h.fin > Date.now()) correr(h.fin);
 }
 function mostrar(v) {
   visible = v;
@@ -117,24 +131,30 @@ function pitar() {
 $('reloj').onclick = () => {
   if (fin) return parar();
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch {}
-  parar(); mostrar(false); fin = Date.now() + 60000; $('reloj').textContent = 'Parar';
-  tic = setInterval(() => {
+  parar(); mostrar(false); correr(Date.now() + 60000);
+};
+function correr(hasta) {
+  fin = hasta; $('reloj').textContent = 'Parar';
+  const marcar = () => {
     const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
     $('tiempo').textContent = s; $('tiempo').className = s <= 10 ? 'poco' : '';
     if (!s) { clearInterval(tic); fin = 0; $('tiempo').textContent = '¡Tiempo!'; $('reloj').textContent = 'Otra vez'; pitar() }
-  }, 200);
-};
+  };
+  tic = setInterval(marcar, 200); marcar();
+}
 $('carta').onclick = () => mostrar(!visible);
-$('otra').onclick = sacar;
-$('volver').onclick = () => { parar(); $('juego').hidden = true; $('inicio').hidden = false };
+const anotarReloj = () => { historial.at(-1).fin = fin; guardar('cj-historial', historial) };
+$('otra').onclick = () => { anotarReloj(); sacar() };
+$('anterior').onclick = () => { historial.pop(); guardar('cj-historial', historial); recuperar() };
+$('ultima').onclick = recuperar;
+$('volver').onclick = () => { anotarReloj(); parar(); botones(); $('juego').hidden = true; $('inicio').hidden = false };
 document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
-  accion = b.dataset.a; $('titulo').textContent = JUEGO[accion].t; $('regla').textContent = JUEGO[accion].r; $('carta').className = accion;
-  sacar(); $('inicio').hidden = true; $('juego').hidden = false; scrollTo(0, 0);
+  abrir(b.dataset.a); sacar();
 });
 const niveles = document.querySelectorAll('[data-n]');
 const pintarNivel = () => niveles.forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nivel));
 niveles.forEach(b => b.onclick = () => { nivel = b.dataset.n; guardar('cj-nivel', nivel); pintarNivel() });
-pintarNivel();
+pintarNivel(); botones();
 </script>
 </body>
 </html>
